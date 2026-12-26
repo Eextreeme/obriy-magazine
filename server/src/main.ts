@@ -17,7 +17,12 @@ if (container.database.isEmpty) {
 container.subscriptions.checkExpirations();
 const timer = setInterval(() => container.subscriptions.checkExpirations(), HOUR_MS);
 
-const server = createApp(container).listen(config.port, () => {
+const server = createApp(container).listen(config.port, (error) => {
+  if (error) {
+    // Express 5 передає сюди й помилки запуску, наприклад зайнятий порт.
+    console.error(`Не вдалося запустити сервер на порту ${config.port}: ${error.message}`);
+    process.exit(1);
+  }
   console.log(`Сервер «Обрію» працює: http://localhost:${config.port}`);
   console.log(`Документація API:      http://localhost:${config.port}/docs`);
 });
