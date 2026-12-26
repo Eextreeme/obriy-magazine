@@ -230,7 +230,8 @@ CREATE TABLE IF NOT EXISTS subscriptions (
   plan_id    INTEGER NOT NULL REFERENCES plans (id),
   status     TEXT NOT NULL CHECK (status IN ('active', 'cancelled', 'expired')),
   started_at TEXT NOT NULL,
-  expires_at TEXT NOT NULL
+  expires_at TEXT NOT NULL,
+  is_reminded INTEGER NOT NULL DEFAULT 0    -- чи надіслано нагадування про завершення
 );
 CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON subscriptions (user_id, expires_at DESC);
 
