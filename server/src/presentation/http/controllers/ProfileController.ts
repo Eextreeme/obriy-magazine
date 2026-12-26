@@ -36,7 +36,12 @@ export class ProfileController implements Controller {
   ) {}
 
   routes(): RouteSpec[] {
-    return [...this.profileRoutes(), ...this.libraryRoutes(), ...this.subscriptionRoutes(), ...this.notificationRoutes()];
+    return [
+      ...this.profileRoutes(),
+      ...this.libraryRoutes(),
+      ...this.subscriptionRoutes(),
+      ...this.notificationRoutes(),
+    ];
   }
 
   private profileRoutes(): RouteSpec[] {

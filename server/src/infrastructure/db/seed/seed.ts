@@ -8,7 +8,11 @@ import {
   SqliteOfferRepository,
   SqlitePaymentRepository,
 } from '../repositories/commerce.js';
-import { SqliteIssueRepository, SqlitePollRepository, SqliteQuizRepository } from '../repositories/interactive.js';
+import {
+  SqliteIssueRepository,
+  SqlitePollRepository,
+  SqliteQuizRepository,
+} from '../repositories/interactive.js';
 import {
   SqliteCollectionRepository,
   SqliteCommentRepository,
@@ -40,14 +44,26 @@ const READERS = [
 ]; // prettier-ignore
 
 const COMMENTS: [article: string, reader: number, text: string, replyFrom?: number, reply?: string][] = [
-  ['Сто куль над долиною', 0, 'Була там навесні. Підтверджую: з майданчика краще, ніж із кошика!', 4, 'А о котрій туди краще приходити?'],
+  [
+    'Сто куль над долиною',
+    0,
+    'Була там навесні. Підтверджую: з майданчика краще, ніж із кошика!',
+    4,
+    'А о котрій туди краще приходити?',
+  ],
   ['Сто куль над долиною', 5, 'Порада про запасний день золота. Нам двічі скасували політ через вітер.'],
   ['Поїздом через пів Європи', 2, 'Їхала нічним минулого літа. Найкраща частина відпустки, без жартів.'],
   ['Містечко на скелі', 7, 'Дякую за попередження про сандалі. Дізналася б на власному досвіді.'],
   ['Шоста доріжка', 1, 'Ходжу на сьому, але після статті спробую на шосту.', 8, 'Тримайте мені доріжку!'],
   ['Крижана коробка у дворі', 3, 'У нас такий самий двір. Показав статтю сусідам, купуємо шланг.'],
   ['Десять речей і тридцять образів', 10, 'Білий светр і кава: історія мого життя.'],
-  ['Десять речей і тридцять образів', 6, 'Чи вистачить такої капсули для відрядження на тиждень?', 12, 'Мені вистачило навіть на два.'],
+  [
+    'Десять речей і тридцять образів',
+    6,
+    'Чи вистачить такої капсули для відрядження на тиждень?',
+    12,
+    'Мені вистачило навіть на два.',
+  ],
   ['Кава з характером', 9, 'Кавомолка справді змінила все. Дорога машина стоїть без діла.'],
   ['«Плівка вчить чекати»', 11, 'Тиждень із порожньою камерою звучить як тортури. Хочу спробувати.'],
   ['Як знімати телефоном увечері', 13, 'Про ліхтар замість налаштувань записав собі в нотатки.'],
@@ -57,8 +73,18 @@ const COMMENTS: [article: string, reader: number, text: string, replyFrom?: numb
 ];
 
 const PENDING: [article: string, reader: number, text: string, note: string][] = [
-  ['Кава з характером', 8, 'Замовляю зерно ось тут: https://example.com/beans, раджу всім', 'Містить посилання'],
-  ['Велосипед проти авто', 3, 'ВЕЛОСИПЕДИСТИ ТЕЖ ПОВИННІ ДОТРИМУВАТИСЯ ПРАВИЛ', 'Написано лише великими літерами'],
+  [
+    'Кава з характером',
+    8,
+    'Замовляю зерно ось тут: https://example.com/beans, раджу всім',
+    'Містить посилання',
+  ],
+  [
+    'Велосипед проти авто',
+    3,
+    'ВЕЛОСИПЕДИСТИ ТЕЖ ПОВИННІ ДОТРИМУВАТИСЯ ПРАВИЛ',
+    'Написано лише великими літерами',
+  ],
 ];
 
 /** Наповнює порожню базу. Дати рахуються від сьогодні, тому журнал завжди виглядає живим. */
@@ -87,9 +113,23 @@ export function seed(db: Connection, hasher: PasswordHasher, now = new Date()): 
         createdAt: daysAgo(joined),
       }).id; // prettier-ignore
 
-    const staff = new Map(STAFF.map(({ key, name, email, role, bio }) => [key, addUser(name, email, role, 180, bio)]));
-    const demoReader = addUser('Марко Зоряний', 'reader@obriy.example', 'reader', 95, 'Люблю гори та довгі статті');
-    const premiumReader = addUser('Вікторія Ясна', 'premium@obriy.example', 'reader', 110, 'Читаю щоранку за кавою');
+    const staff = new Map(
+      STAFF.map(({ key, name, email, role, bio }) => [key, addUser(name, email, role, 180, bio)]),
+    );
+    const demoReader = addUser(
+      'Марко Зоряний',
+      'reader@obriy.example',
+      'reader',
+      95,
+      'Люблю гори та довгі статті',
+    );
+    const premiumReader = addUser(
+      'Вікторія Ясна',
+      'premium@obriy.example',
+      'reader',
+      110,
+      'Читаю щоранку за кавою',
+    );
     const readers = READERS.map((name, index) =>
       addUser(name, `reader${index + 1}@obriy.example`, 'reader', 90 + index * 4),
     );
@@ -102,27 +142,29 @@ export function seed(db: Connection, hasher: PasswordHasher, now = new Date()): 
     for (const item of SEED_ARTICLES) {
       const status = item.status ?? 'published';
       const publishedAt = status === 'published' ? daysAgo(item.daysAgo + 0.2) : null;
-      const { id } = articles.insert({
-        slug: slugify(item.title),
-        title: item.title,
-        lead: item.lead,
-        coverUrl: photo(item.cover),
-        categoryId: categoryId.get(item.category)!,
-        authorId: staff.get(item.author)!,
-        content: item.content,
-        status,
-        isPremium: item.isPremium ?? false,
-        publishedAt,
-        createdAt: daysAgo(item.daysAgo + 2),
-        updatedAt: publishedAt ?? daysAgo(0.1),
-      }).toProps();
+      const { id } = articles
+        .insert({
+          slug: slugify(item.title),
+          title: item.title,
+          lead: item.lead,
+          coverUrl: photo(item.cover),
+          categoryId: categoryId.get(item.category)!,
+          authorId: staff.get(item.author)!,
+          content: item.content,
+          status,
+          isPremium: item.isPremium ?? false,
+          publishedAt,
+          createdAt: daysAgo(item.daysAgo + 2),
+          updatedAt: publishedAt ?? daysAgo(0.1),
+        })
+        .toProps();
       articleIds.set(item.title, id);
       if (status !== 'published') continue;
 
       for (let index = 0; index < item.weight * 14; index += 1) {
         // Більшість переглядів припадає на перші дні після публікації.
         const age = item.daysAgo * random() ** 0.6;
-        const reader = random() < 0.45 ? pick(audience, random) : null;
+        const reader = random() < 0.45 ? pick(readers, random) : null;
         activity.addView(id, reader, daysAgo(age));
       }
       for (const reader of audience) {
@@ -136,15 +178,38 @@ export function seed(db: Connection, hasher: PasswordHasher, now = new Date()): 
     const findArticle = (start: string): number =>
       [...articleIds].find(([title]) => title.startsWith(start))![1];
 
+    // У демочитачів коротка історія, щоб рекомендаціям було що порадити
+    for (const [reader, titles] of [
+      [
+        demoReader,
+        ['Поїздом через пів Європи', 'Велосипед проти авто', 'Як знімати телефоном', 'Сто куль над долиною'],
+      ],
+      [premiumReader, ['Голка, нитка', 'Скрипка, що мовчала', 'Північ, де сонце', '«Плівка вчить чекати»']],
+    ] as const) {
+      titles.forEach((title, index) => activity.addView(findArticle(title), reader, daysAgo(0.5 + index)));
+    }
+
     // Коментарі
     const comments = new SqliteCommentRepository(db);
     for (const [title, reader, body, replyFrom, reply] of COMMENTS) {
       const articleId = findArticle(title);
       const age = SEED_ARTICLES.find((item) => item.title.startsWith(title))!.daysAgo;
       const base = { articleId, status: 'approved' as const, note: '' };
-      const first = comments.insert({ ...base, userId: readers[reader]!, parentId: null, body, createdAt: daysAgo(age * 0.7) });
+      const first = comments.insert({
+        ...base,
+        userId: readers[reader]!,
+        parentId: null,
+        body,
+        createdAt: daysAgo(age * 0.7),
+      });
       if (replyFrom !== undefined && reply) {
-        comments.insert({ ...base, userId: readers[replyFrom]!, parentId: first.id, body: reply, createdAt: daysAgo(age * 0.5) });
+        comments.insert({
+          ...base,
+          userId: readers[replyFrom]!,
+          parentId: first.id,
+          body: reply,
+          createdAt: daysAgo(age * 0.5),
+        });
       }
     }
     PENDING.forEach(([title, reader, body, note], index) =>
@@ -180,7 +245,12 @@ export function seed(db: Connection, hasher: PasswordHasher, now = new Date()): 
       // Демочитач ще не голосував, щоб голосування можна було показати на захисті.
       for (const reader of readers) {
         const option = pickWeighted(poll.props.options, item.weights, random);
-        polls.addVotes(poll.props.id, [option.id], reader, daysAgo(until + (item.daysAgo - until) * random()));
+        polls.addVotes(
+          poll.props.id,
+          [option.id],
+          reader,
+          daysAgo(until + (item.daysAgo - until) * random()),
+        );
       }
       return poll.props.id;
     });
@@ -197,7 +267,13 @@ export function seed(db: Connection, hasher: PasswordHasher, now = new Date()): 
 
     // Випуски збирає той самий будівельник, що й в адмін-панелі
     const issues = new SqliteIssueRepository(db);
-    const issueFor = (number: number, title: string, monthsAgo: number, cover: string, note: string): IssueBuilder =>
+    const issueFor = (
+      number: number,
+      title: string,
+      monthsAgo: number,
+      cover: string,
+      note: string,
+    ): IssueBuilder =>
       new IssueBuilder()
         .numbered(number)
         .titled(title, monthLabel(now, monthsAgo))
@@ -245,7 +321,9 @@ export function seed(db: Connection, hasher: PasswordHasher, now = new Date()): 
     const subscribe = (userId: number, plan: Plan, startedDaysAgo: number): void => {
       const endsIn = plan.periodDays - startedDaysAgo;
       const { lastInsertRowid } = db
-        .prepare('INSERT INTO subscriptions (user_id, plan_id, status, started_at, expires_at) VALUES (?, ?, ?, ?, ?)')
+        .prepare(
+          'INSERT INTO subscriptions (user_id, plan_id, status, started_at, expires_at) VALUES (?, ?, ?, ?, ?)',
+        )
         .run(userId, plan.id, endsIn > 0 ? 'active' : 'expired', daysAgo(startedDaysAgo), daysAgo(-endsIn));
       payments.insert({
         userId, planId: plan.id, subscriptionId: Number(lastInsertRowid), amount: plan.price,
@@ -298,7 +376,7 @@ export function seed(db: Connection, hasher: PasswordHasher, now = new Date()): 
     const issueProps = lastIssue.toProps();
     for (const userId of audience) {
       notifications.insert({
-        userId, topic: 'offer', title: 'Акція від партнера «Північ Outdoor»',
+        userId, topic: 'offer', title: 'Акція від партнера: Північ Outdoor',
         body: 'Знижка 20 % на зимове спорядження. Промокод: OBRIY20',
         link: '/partners', isRead: true, createdAt: daysAgo(4),
       });

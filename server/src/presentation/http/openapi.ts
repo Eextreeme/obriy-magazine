@@ -20,7 +20,9 @@ export function buildOpenApi(specs: RouteSpec[], serverUrl: string): object {
       ...(spec.access === 'public' ? {} : { security: [{ session: [] }] }),
       parameters: [...pathParameters(spec.path), ...queryParameters(spec)],
       ...(spec.body
-        ? { requestBody: { required: true, content: { 'application/json': { schema: toSchema(spec.body) } } } }
+        ? {
+            requestBody: { required: true, content: { 'application/json': { schema: toSchema(spec.body) } } },
+          }
         : {}),
       responses: {
         [spec.status ?? 200]: { description: 'Успішно' },

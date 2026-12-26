@@ -66,7 +66,9 @@ export class SqliteArticleRepository implements ArticleRepository {
     const row = this.toArticleRow(props);
     const columns = Object.keys(row);
     const { lastInsertRowid } = this.db
-      .prepare(`INSERT INTO articles (${columns.join(', ')}) VALUES (${columns.map((c) => `@${c}`).join(', ')})`)
+      .prepare(
+        `INSERT INTO articles (${columns.join(', ')}) VALUES (${columns.map((c) => `@${c}`).join(', ')})`,
+      )
       .run(row);
     return this.findById(Number(lastInsertRowid))!;
   }
@@ -107,7 +109,9 @@ export class SqliteArticleRepository implements ArticleRepository {
       params.categorySlug = categorySlug;
     }
     if (search) {
-      conditions.push('(contains_text(a.title, @search) OR contains_text(a.lead, @search) OR contains_text(u.name, @search))');
+      conditions.push(
+        '(contains_text(a.title, @search) OR contains_text(a.lead, @search) OR contains_text(u.name, @search))',
+      );
       params.search = search;
     }
     if (premium !== undefined) {

@@ -12,7 +12,10 @@ const date = z.iso.datetime({ message: 'Вкажіть дату' });
 /** Файл журналу або зовнішня адреса https. Схеми на кшталт javascript: не проходять. */
 const mediaUrl = z
   .string({ error: 'Додайте файл' })
-  .regex(/^(\/(media|uploads)\/[\w./-]+|https:\/\/\S+)$/, 'Вкажіть адресу файлу журналу або посилання https://');
+  .regex(
+    /^(\/(media|uploads)\/[\w./-]+|https:\/\/\S+)$/,
+    'Вкажіть адресу файлу журналу або посилання https://',
+  );
 const linkUrl = z.string().regex(/^https?:\/\/\S+$/, 'Посилання має починатися з https://');
 const color = z.string().regex(/^#[0-9a-f]{6}$/i, 'Колір у форматі #RRGGBB');
 
@@ -30,7 +33,11 @@ const simpleBlocks = [
     poster: mediaUrl.optional(),
     caption: optionalText(300),
   }),
-  z.object({ type: z.literal('gallery'), title: optionalText(200), children: z.array(imageBlock).min(1, 'Додайте фото до галереї') }),
+  z.object({
+    type: z.literal('gallery'),
+    title: optionalText(200),
+    children: z.array(imageBlock).min(1, 'Додайте фото до галереї'),
+  }),
 ] as const;
 
 const block = z.discriminatedUnion('type', [
@@ -86,7 +93,10 @@ export const roleSchema = z.object({ role: z.enum(['reader', 'editor', 'admin'])
 export const articleQuerySchema = z.object({
   category: z.string().max(100).optional(),
   q: z.string().trim().max(100).optional(),
-  premium: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
+  premium: z
+    .enum(['true', 'false'])
+    .transform((value) => value === 'true')
+    .optional(),
   sort: z.enum(['newest', 'popular']).default('newest'),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(12),

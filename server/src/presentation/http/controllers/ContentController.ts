@@ -182,7 +182,9 @@ export class ContentController implements Controller {
     return { liked, likes: this.activity.likesOf(articleId) };
   }
 
-  private galleries(canReadExclusive: boolean): { title: string; articleSlug: string; photos: GalleryPhoto[] }[] {
+  private galleries(
+    canReadExclusive: boolean,
+  ): { title: string; articleSlug: string; photos: GalleryPhoto[] }[] {
     return this.articles
       .publishedBodies()
       .filter((article) => canReadExclusive || !article.isPremium)
@@ -192,7 +194,14 @@ export class ContentController implements Controller {
           articleSlug: article.slug,
           photos: gallery.children.flatMap((child) =>
             child.type === 'image'
-              ? [{ url: child.url, caption: child.caption ?? '', articleSlug: article.slug, articleTitle: article.title }]
+              ? [
+                  {
+                    url: child.url,
+                    caption: child.caption ?? '',
+                    articleSlug: article.slug,
+                    articleTitle: article.title,
+                  },
+                ]
               : [],
           ),
         })),

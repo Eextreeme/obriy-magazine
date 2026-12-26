@@ -1,11 +1,6 @@
 import { ArticleBody, type BlockData } from '../content/ContentNode.js';
 import { DomainError } from '../shared/errors.js';
-import {
-  articleStateOf,
-  type ArticleAction,
-  type ArticleState,
-  type ArticleStatus,
-} from './ArticleState.js';
+import { articleStateOf, type ArticleAction, type ArticleState, type ArticleStatus } from './ArticleState.js';
 
 export interface ArticleProps {
   id: number;

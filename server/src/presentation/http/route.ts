@@ -85,7 +85,11 @@ function parse<T>(schema: ZodType<T>, value: unknown): T {
   if (result.success) return result.data;
   const issue = result.error.issues[0];
   const field = issue?.path.join('.');
-  throw new DomainError(field ? `${issue?.message} (поле ${field})` : 'Неправильні дані', 422, 'validation_error');
+  throw new DomainError(
+    field ? `${issue?.message} (поле ${field})` : 'Неправильні дані',
+    422,
+    'validation_error',
+  );
 }
 
 function parseId(value: unknown): number {

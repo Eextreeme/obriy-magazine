@@ -23,7 +23,12 @@ import {
   PopularityStrategy,
   QuizResultStrategy,
 } from './application/recommendations/strategies.js';
-import { AudienceReport, CampaignReport, ContentReport, RevenueReport } from './application/reports/reports.js';
+import {
+  AudienceReport,
+  CampaignReport,
+  ContentReport,
+  RevenueReport,
+} from './application/reports/reports.js';
 import { AdService } from './application/services/AdService.js';
 import { ArticleService } from './application/services/ArticleService.js';
 import { AuthService } from './application/services/AuthService.js';
@@ -136,7 +141,14 @@ export function compose(config: Config, clock: Clock = { now: () => new Date() }
   ); // prettier-ignore
   const offerService = new OfferService(offers, partners, events, clock);
   const ads = new AdService(campaigns, clock);
-  const subscriptions = new SubscriptionFacade(plans, subscriptionRepository, payments, gateway, events, clock);
+  const subscriptions = new SubscriptionFacade(
+    plans,
+    subscriptionRepository,
+    payments,
+    gateway,
+    events,
+    clock,
+  );
   const recommendations = new RecommendationService(
     [
       new InterestStrategy(users, articles),

@@ -39,9 +39,11 @@ export function createApp({ config, controllers, tokens, users, subscriptions }:
 
   // Swagger UI показує документацію, побудовану з описів маршрутів.
   app.get('/docs/swagger-initializer.js', (_req, res) => {
-    res.type('js').send(
-      "window.ui = SwaggerUIBundle({ url: '/api/openapi.json', dom_id: '#swagger-ui', docExpansion: 'none' });",
-    );
+    res
+      .type('js')
+      .send(
+        "window.ui = SwaggerUIBundle({ url: '/api/openapi.json', dom_id: '#swagger-ui', docExpansion: 'none' });",
+      );
   });
   app.use('/docs', express.static(swaggerUi.absolutePath()));
   app.use('/media', express.static(config.mediaDir, { maxAge: '7d' }));

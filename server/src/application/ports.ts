@@ -179,7 +179,10 @@ export interface IssueRepository {
 export interface PollRepository {
   findById(id: number): Poll | null;
   list(): Poll[];
-  insert(poll: { question: string; isMultiple: boolean; closesAt: string | null; options: string[] }, at: string): Poll;
+  insert(
+    poll: { question: string; isMultiple: boolean; closesAt: string | null; options: string[] },
+    at: string,
+  ): Poll;
   close(id: number, at: string): void;
   delete(id: number): void;
   votesOf(pollId: number, userId: number): number[];
@@ -191,7 +194,13 @@ export interface QuizDraft {
   description: string;
   coverUrl: string;
   kind: QuizKind;
-  outcomes: { code: string; minScore: number; title: string; description: string; categoryId: number | null }[];
+  outcomes: {
+    code: string;
+    minScore: number;
+    title: string;
+    description: string;
+    categoryId: number | null;
+  }[];
   questions: { text: string; answers: { text: string; outcomeCode: string; points: number }[] }[];
 }
 

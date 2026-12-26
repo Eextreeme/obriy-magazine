@@ -142,7 +142,7 @@ export class AudienceReport extends ReportTemplate<AudienceRow> {
   readonly title = 'Активність аудиторії';
   protected readonly chart = { label: 'day', value: 'views' } as const;
   protected readonly columns: ReportColumn<AudienceRow>[] = [
-    { key: 'day', title: 'День', kind: 'text' },
+    { key: 'day', title: 'День', kind: 'date' },
     { key: 'views', title: 'Переглядів', kind: 'number' },
     { key: 'readers', title: 'Читачів', kind: 'number' },
     { key: 'comments', title: 'Коментарів', kind: 'number' },
@@ -161,7 +161,11 @@ export class AudienceReport extends ReportTemplate<AudienceRow> {
     const views = sumOf(rows, (row) => row.views);
     return [
       { label: 'Переглядів', value: views, kind: 'number' },
-      { label: 'У середньому за день', value: rows.length ? Math.round(views / rows.length) : 0, kind: 'number' },
+      {
+        label: 'У середньому за день',
+        value: rows.length ? Math.round(views / rows.length) : 0,
+        kind: 'number',
+      },
       { label: 'Коментарів', value: sumOf(rows, (row) => row.comments), kind: 'number' },
       { label: 'Голосів', value: sumOf(rows, (row) => row.votes), kind: 'number' },
     ];

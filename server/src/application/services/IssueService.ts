@@ -3,7 +3,14 @@ import { IssueBuilder, type MonthlyIssueDirector } from '../../domain/issue/Issu
 import { NotFoundError } from '../../domain/shared/errors.js';
 import type { Viewer } from '../../domain/shared/Viewer.js';
 import type { EventBus } from '../events/EventBus.js';
-import type { ArticleCard, ArticleRepository, Clock, IssueRepository, PollRepository, QuizRepository } from '../ports.js';
+import type {
+  ArticleCard,
+  ArticleRepository,
+  Clock,
+  IssueRepository,
+  PollRepository,
+  QuizRepository,
+} from '../ports.js';
 import type { PollService, PollView } from './PollService.js';
 import type { QuizService, QuizView } from './QuizService.js';
 

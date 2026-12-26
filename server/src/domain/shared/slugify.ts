@@ -4,9 +4,17 @@ const MAP: Record<string, string> = {
   т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'iu', я: 'ia',
 }; // prettier-ignore
 
+/** На початку слова ці літери за офіційними правилами транслітеруються інакше: «Який» → «yakyi». */
+const WORD_START: Record<string, string> = { є: 'ye', ї: 'yi', й: 'y', ю: 'yu', я: 'ya' };
+
 /** «Зимове світло» → «zymove-svitlo». */
 export function slugify(text: string): string {
-  const latin = [...text.toLowerCase().replace(/['’ʼ]/g, '')].map((char) => MAP[char] ?? char).join('');
+  const prepared = text
+    .toLowerCase()
+    .replace(/['’ʼ]/g, '')
+    .replace(/(?<!\p{L})[єїйюя]/gu, (letter) => WORD_START[letter]!)
+    .replaceAll('зг', 'zgh');
+  const latin = [...prepared].map((char) => MAP[char] ?? char).join('');
   return (
     latin
       .replace(/[^a-z0-9]+/g, '-')

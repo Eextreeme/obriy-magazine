@@ -9,7 +9,7 @@ export interface Period {
 export interface ReportColumn<Row> {
   key: keyof Row & string;
   title: string;
-  kind: 'text' | 'number' | 'money' | 'percent';
+  kind: 'text' | 'date' | 'number' | 'money' | 'percent';
 }
 
 export interface Report<Row = Record<string, string | number>> {
@@ -77,7 +77,7 @@ export abstract class ReportTemplate<Row extends object> implements ReportGenera
   /** Необов'язковий крок (hook): звіт може змінити формат клітинки. */
   protected formatCell(value: unknown, kind: ReportColumn<Row>['kind']): string {
     if (kind === 'money') return (Number(value) / 100).toFixed(2).replace('.', ',');
-    return String(value).replace('.', kind === 'text' ? '.' : ',');
+    return kind === 'number' || kind === 'percent' ? String(value).replace('.', ',') : String(value);
   }
 
   private validate(period: Period): void {

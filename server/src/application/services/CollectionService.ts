@@ -1,7 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { NotFoundError } from '../../domain/shared/errors.js';
 import type { Collection } from '../../domain/shared/types.js';
-import type { ArticleCard, ArticleRepository, Clock, CollectionRepository, UserRepository } from '../ports.js';
+import type {
+  ArticleCard,
+  ArticleRepository,
+  Clock,
+  CollectionRepository,
+  UserRepository,
+} from '../ports.js';
 
 export interface CollectionInput {
   title: string;

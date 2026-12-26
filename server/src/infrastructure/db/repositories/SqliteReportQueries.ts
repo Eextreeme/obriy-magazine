@@ -72,7 +72,10 @@ export class SqliteReportQueries implements ReportQueries {
 
   totals(now: string): Record<string, number> {
     const count = (sql: string, ...params: unknown[]): number =>
-      this.db.prepare(sql).pluck().get(...params) as number;
+      this.db
+        .prepare(sql)
+        .pluck()
+        .get(...params) as number;
     return {
       published: count("SELECT COUNT(*) FROM articles WHERE status = 'published'"),
       onReview: count("SELECT COUNT(*) FROM articles WHERE status = 'review'"),

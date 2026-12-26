@@ -13,7 +13,13 @@ const NOW = '2026-12-26T10:00:00.000Z';
 
 const CONTENT: BlockData[] = [
   { type: 'paragraph', text: 'один два три' },
-  { type: 'gallery', children: [{ type: 'image', url: '/media/a.jpg' }, { type: 'image', url: '/media/b.jpg' }] },
+  {
+    type: 'gallery',
+    children: [
+      { type: 'image', url: '/media/a.jpg' },
+      { type: 'image', url: '/media/b.jpg' },
+    ],
+  },
   {
     type: 'exclusive',
     children: [
@@ -65,7 +71,15 @@ describe('State: шлях статті', () => {
 });
 
 describe('State: підписка', () => {
-  const plan: Plan = { id: 1, code: 'month', name: 'Місячна', description: '', price: 9900, periodDays: 30, isActive: true };
+  const plan: Plan = {
+    id: 1,
+    code: 'month',
+    name: 'Місячна',
+    description: '',
+    price: 9900,
+    periodDays: 30,
+    isActive: true,
+  };
   const start = new Date(NOW);
 
   it('після скасування діє до кінця оплаченого періоду', () => {
@@ -106,7 +120,12 @@ describe('Builder: випуск журналу', () => {
   });
 
   it('не дає створити випуск без статей', () => {
-    const builder = new IssueBuilder().numbered(1).titled('Т', 'П').withCover('/media/a.jpg').addSection('Р').addPoll(1);
+    const builder = new IssueBuilder()
+      .numbered(1)
+      .titled('Т', 'П')
+      .withCover('/media/a.jpg')
+      .addSection('Р')
+      .addPoll(1);
     expect(() => builder.build(NOW)).toThrow('хоча б одну статтю');
   });
 
@@ -116,7 +135,9 @@ describe('Builder: випуск журналу', () => {
       { id: 2, title: 'Друга', coverUrl: '/media/b.jpg', categoryName: 'Спорт' },
       { id: 3, title: 'Третя', coverUrl: '/media/c.jpg', categoryName: 'Спорт' },
     ];
-    const issue = new MonthlyIssueDirector().compose({ number: 5, period: 'Грудень 2026', articles, quizId: 7 }, NOW).toProps();
+    const issue = new MonthlyIssueDirector()
+      .compose({ number: 5, period: 'Грудень 2026', articles, quizId: 7 }, NOW)
+      .toProps();
     expect(issue.sections.map((section) => section.title)).toEqual(['Тема номера', 'Спорт', 'Тест номера']);
     expect(issue.coverUrl).toBe('/media/a.jpg');
   });
@@ -142,7 +163,11 @@ describe('Strategy: підрахунок тестів', () => {
         ],
       })),
     };
-    expect(new Quiz(quiz).evaluate([10, 21, 31])).toMatchObject({ outcome: { code: 'b' }, score: 2, maxScore: 3 });
+    expect(new Quiz(quiz).evaluate([10, 21, 31])).toMatchObject({
+      outcome: { code: 'b' },
+      score: 2,
+      maxScore: 3,
+    });
     expect(() => new Quiz(quiz).evaluate([10])).toThrow('всі запитання');
   });
 
@@ -196,6 +221,7 @@ describe('Опитування та адреси', () => {
   });
 
   it('транслітерує українські заголовки', () => {
-    expect(slugify('Чому дощ — це добре? П\'ять причин')).toBe('chomu-doshch-tse-dobre-piat-prychyn');
+    expect(slugify('Який стиль вам підходить?')).toBe('yakyi-styl-vam-pidkhodyt');
+    expect(slugify("Чому дощ — це добре? П'ять причин")).toBe('chomu-doshch-tse-dobre-piat-prychyn');
   });
 });

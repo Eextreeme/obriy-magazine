@@ -51,7 +51,9 @@ export class SqliteUserRepository extends TableRepository<User> implements UserR
   }
 
   setInterests(userId: number, categoryIds: number[]): void {
-    const insert = this.db.prepare('INSERT OR IGNORE INTO user_interests (user_id, category_id) VALUES (?, ?)');
+    const insert = this.db.prepare(
+      'INSERT OR IGNORE INTO user_interests (user_id, category_id) VALUES (?, ?)',
+    );
     this.db.transaction(() => {
       this.db.prepare('DELETE FROM user_interests WHERE user_id = ?').run(userId);
       categoryIds.forEach((categoryId) => insert.run(userId, categoryId));
@@ -160,12 +162,17 @@ export class SqliteReaderActivityRepository implements ReaderActivityRepository 
   }
 
   private exists(table: string, articleId: number, userId: number): boolean {
-    const row = this.db.prepare(`SELECT 1 FROM ${table} WHERE article_id = ? AND user_id = ?`).get(articleId, userId);
+    const row = this.db
+      .prepare(`SELECT 1 FROM ${table} WHERE article_id = ? AND user_id = ?`)
+      .get(articleId, userId);
     return row !== undefined;
   }
 
   private count(table: string, articleId: number): number {
-    return this.db.prepare(`SELECT COUNT(*) FROM ${table} WHERE article_id = ?`).pluck().get(articleId) as number;
+    return this.db
+      .prepare(`SELECT COUNT(*) FROM ${table} WHERE article_id = ?`)
+      .pluck()
+      .get(articleId) as number;
   }
 }
 
@@ -233,12 +240,16 @@ export class SqliteCollectionRepository extends TableRepository<Collection> impl
 
   addArticle(id: number, articleId: number, at: string): void {
     this.db
-      .prepare('INSERT OR IGNORE INTO collection_items (collection_id, article_id, added_at) VALUES (?, ?, ?)')
+      .prepare(
+        'INSERT OR IGNORE INTO collection_items (collection_id, article_id, added_at) VALUES (?, ?, ?)',
+      )
       .run(id, articleId, at);
   }
 
   removeArticle(id: number, articleId: number): void {
-    this.db.prepare('DELETE FROM collection_items WHERE collection_id = ? AND article_id = ?').run(id, articleId);
+    this.db
+      .prepare('DELETE FROM collection_items WHERE collection_id = ? AND article_id = ?')
+      .run(id, articleId);
   }
 }
 

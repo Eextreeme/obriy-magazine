@@ -38,7 +38,10 @@ afterEach(() => {
 
 async function login(name: 'reader' | 'premium' | 'editor' | 'admin') {
   const agent = request.agent(app);
-  await agent.post('/api/auth/login').send({ email: `${name}@obriy.example`, password: DEMO_PASSWORD }).expect(200);
+  await agent
+    .post('/api/auth/login')
+    .send({ email: `${name}@obriy.example`, password: DEMO_PASSWORD })
+    .expect(200);
   return agent;
 }
 
@@ -48,7 +51,7 @@ async function slugOf(start: string): Promise<string> {
 }
 
 describe('Singleton', () => {
-  it('повертає одне й те саме з\'єднання', () => {
+  it("повертає одне й те саме з'єднання", () => {
     expect(Database.getInstance(':memory:')).toBe(container.database);
   });
 });
@@ -61,14 +64,18 @@ describe('Стрічка', () => {
 
   it('фільтрує за рубрикою і не показує чернеток', async () => {
     const { body } = await request(app).get('/api/articles').query({ category: 'travel', limit: 50 });
-    expect(body.items.every((item: { category: { slug: string } }) => item.category.slug === 'travel')).toBe(true);
+    expect(body.items.every((item: { category: { slug: string } }) => item.category.slug === 'travel')).toBe(
+      true,
+    );
     expect(body.items.some((item: { title: string }) => item.title.startsWith('Зимове озеро'))).toBe(false);
   });
 });
 
 describe('Proxy і Decorator: читання статті', () => {
   it('гість бачить уривок платної статті та рекламу', async () => {
-    const { body } = await request(app).get(`/api/articles/${await slugOf('Північ, де сонце')}`).expect(200);
+    const { body } = await request(app)
+      .get(`/api/articles/${await slugOf('Північ, де сонце')}`)
+      .expect(200);
     expect(body.access).toBe('preview');
     expect(body.body).toHaveLength(2);
     expect(body.hiddenMedia.photos).toBeGreaterThan(0);
@@ -141,9 +148,14 @@ describe('Facade, Adapter та Observer: підписка', () => {
     const db = container.database.connection;
     const premium = container.users.findByEmail('premium@obriy.example')!;
     const count = (title: string) =>
-      db.prepare('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND title = ?').pluck().get(premium.id, title);
+      db
+        .prepare('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND title = ?')
+        .pluck()
+        .get(premium.id, title);
     const setEnd = (ms: number) =>
-      db.prepare('UPDATE subscriptions SET expires_at = ? WHERE user_id = ?').run(new Date(Date.now() + ms).toISOString(), premium.id);
+      db
+        .prepare('UPDATE subscriptions SET expires_at = ? WHERE user_id = ?')
+        .run(new Date(Date.now() + ms).toISOString(), premium.id);
 
     setEnd(36e5);
     container.subscriptions.checkExpirations();
@@ -161,7 +173,9 @@ describe('Інтерактив', () => {
   it('приймає один голос від читача', async () => {
     const agent = await login('reader');
     const { body: polls } = await agent.get('/api/polls');
-    const poll = polls.find((item: { isOpen: boolean; isMultiple: boolean }) => item.isOpen && !item.isMultiple);
+    const poll = polls.find(
+      (item: { isOpen: boolean; isMultiple: boolean }) => item.isOpen && !item.isMultiple,
+    );
     const optionIds = [poll.options[0].id];
     const { body } = await agent.post(`/api/polls/${poll.id}/votes`).send({ optionIds }).expect(201);
     expect(body.totalVotes).toBe(poll.totalVotes + 1);
@@ -173,8 +187,13 @@ describe('Інтерактив', () => {
     const { body: quizzes } = await request(app).get('/api/quizzes');
     const quiz = quizzes.find((item: { kind: string }) => item.kind === 'knowledge');
     expect(JSON.stringify(quiz)).not.toContain('points');
-    const answerIds = quiz.questions.map((question: { answers: { id: number }[] }) => question.answers[0]!.id);
-    const { body } = await request(app).post(`/api/quizzes/${quiz.slug}/results`).send({ answerIds }).expect(201);
+    const answerIds = quiz.questions.map(
+      (question: { answers: { id: number }[] }) => question.answers[0]!.id,
+    );
+    const { body } = await request(app)
+      .post(`/api/quizzes/${quiz.slug}/results`)
+      .send({ answerIds })
+      .expect(201);
     expect(body).toMatchObject({ score: 1, maxScore: 4, title: 'Початківець із мрією' });
   });
 
@@ -199,7 +218,9 @@ describe('Кабінет', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(body[0].reason).toBe('За вашими інтересами');
     const guest = await request(app).get('/api/recommendations');
-    expect(guest.body.every((item: { reason: string }) => item.reason === 'Популярне цього місяця')).toBe(true);
+    expect(guest.body.every((item: { reason: string }) => item.reason === 'Популярне цього місяця')).toBe(
+      true,
+    );
   });
 
   it('чужу підбірку не можна змінити, а приватну не можна відкрити', async () => {
@@ -232,7 +253,8 @@ describe('Адмін-частина', () => {
       content: [{ type: 'paragraph', text: 'Текст' }],
     };
     const { body: article } = await editor.post('/api/admin/articles').send(draft).expect(201);
-    const move = (action: string) => editor.post(`/api/admin/articles/${article.id}/transitions`).send({ action });
+    const move = (action: string) =>
+      editor.post(`/api/admin/articles/${article.id}/transitions`).send({ action });
     await move('publish').expect(409);
     await move('submit').expect(200);
     await move('publish').expect(200);
@@ -270,14 +292,22 @@ describe('Адмін-частина', () => {
     expect(emails[0].subject).toContain('Акція від партнера');
   });
 
-  it.each(['content', 'revenue', 'campaigns', 'audience'])('звіт %s формується у JSON та CSV', async (code) => {
-    const admin = await login('admin');
-    const { body } = await admin.get(`/api/admin/reports/${code}`).query({ from: '2020-01-01', to: '2099-12-31' }).expect(200);
-    expect(body.rows.length).toBeGreaterThan(0);
-    const csv = await admin.get(`/api/admin/reports/${code}`).query({ from: '2020-01-01', to: '2099-12-31', format: 'csv' });
-    expect(csv.headers['content-type']).toContain('text/csv');
-    expect(csv.text.split('\r\n')).toHaveLength(body.rows.length + 1);
-  });
+  it.each(['content', 'revenue', 'campaigns', 'audience'])(
+    'звіт %s формується у JSON та CSV',
+    async (code) => {
+      const admin = await login('admin');
+      const { body } = await admin
+        .get(`/api/admin/reports/${code}`)
+        .query({ from: '2020-01-01', to: '2099-12-31' })
+        .expect(200);
+      expect(body.rows.length).toBeGreaterThan(0);
+      const csv = await admin
+        .get(`/api/admin/reports/${code}`)
+        .query({ from: '2020-01-01', to: '2099-12-31', format: 'csv' });
+      expect(csv.headers['content-type']).toContain('text/csv');
+      expect(csv.text.split('\r\n')).toHaveLength(body.rows.length + 1);
+    },
+  );
 
   it('рубрику зі статтями видалити не можна', async () => {
     const { body } = await (await login('admin')).delete('/api/admin/categories/1').expect(409);
@@ -287,7 +317,9 @@ describe('Адмін-частина', () => {
   it('приймає фото від редактора й відхиляє решту', async () => {
     const editor = await login('editor');
     const png = Buffer.from('iVBORw0KGgo=', 'base64');
-    const ok = await editor.post('/api/admin/media').attach('file', png, { filename: 'x.png', contentType: 'image/png' });
+    const ok = await editor
+      .post('/api/admin/media')
+      .attach('file', png, { filename: 'x.png', contentType: 'image/png' });
     expect(ok.status).toBe(201);
     expect(ok.body.url).toMatch(/^\/uploads\/[\w-]+\.png$/);
     const html = { filename: 'x.html', contentType: 'text/html' };

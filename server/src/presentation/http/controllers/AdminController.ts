@@ -328,7 +328,10 @@ export class AdminController implements Controller {
 
   private offerRoutes(offers: OfferRepository): RouteSpec[] {
     return [
-      ...this.crud('offers', 'акцію', offers, offerSchema, 'admin', (offer) => ({ ...offer, publishedAt: null })),
+      ...this.crud('offers', 'акцію', offers, offerSchema, 'admin', (offer) => ({
+        ...offer,
+        publishedAt: null,
+      })),
       route({
         method: 'post',
         path: '/admin/offers/:id/publish',

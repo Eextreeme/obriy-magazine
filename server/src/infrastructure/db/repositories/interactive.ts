@@ -6,7 +6,13 @@ import type {
   QuizResultRow,
 } from '../../../application/ports.js';
 import { Poll, type PollOption, type PollProps } from '../../../domain/engagement/Poll.js';
-import { Quiz, type QuizAnswer, type QuizOutcome, type QuizProps, type QuizQuestion } from '../../../domain/engagement/Quiz.js';
+import {
+  Quiz,
+  type QuizAnswer,
+  type QuizOutcome,
+  type QuizProps,
+  type QuizQuestion,
+} from '../../../domain/engagement/Quiz.js';
 import { Issue, type IssueItem, type IssueProps, type IssueSection } from '../../../domain/issue/Issue.js';
 import type { Connection } from '../Database.js';
 import { fromRow } from '../TableRepository.js';
@@ -79,7 +85,9 @@ export class SqliteIssueRepository implements IssueRepository {
     const sections = this.db
       .prepare('SELECT id, title FROM issue_sections WHERE issue_id = ? ORDER BY position')
       .all(props.id) as { id: number; title: string }[];
-    const items = this.db.prepare('SELECT kind, ref_id FROM issue_items WHERE section_id = ? ORDER BY position');
+    const items = this.db.prepare(
+      'SELECT kind, ref_id FROM issue_items WHERE section_id = ? ORDER BY position',
+    );
     return new Issue({
       ...props,
       sections: sections.map<IssueSection>((section) => ({
@@ -108,7 +116,9 @@ export class SqlitePollRepository implements PollRepository {
     poll: { question: string; isMultiple: boolean; closesAt: string | null; options: string[] },
     at: string,
   ): Poll {
-    const insertOption = this.db.prepare('INSERT INTO poll_options (poll_id, text, position) VALUES (?, ?, ?)');
+    const insertOption = this.db.prepare(
+      'INSERT INTO poll_options (poll_id, text, position) VALUES (?, ?, ?)',
+    );
     const id = this.db.transaction(() => {
       const { lastInsertRowid } = this.db
         .prepare('INSERT INTO polls (question, is_multiple, closes_at, created_at) VALUES (?, ?, ?, ?)')
@@ -178,7 +188,9 @@ export class SqliteQuizRepository implements QuizRepository {
       `INSERT INTO quiz_outcomes (quiz_id, code, min_score, title, description, category_id)
        VALUES (?, ?, ?, ?, ?, ?)`,
     );
-    const insertQuestion = this.db.prepare('INSERT INTO quiz_questions (quiz_id, text, position) VALUES (?, ?, ?)');
+    const insertQuestion = this.db.prepare(
+      'INSERT INTO quiz_questions (quiz_id, text, position) VALUES (?, ?, ?)',
+    );
     const insertAnswer = this.db.prepare(
       'INSERT INTO quiz_answers (question_id, text, outcome_code, points, position) VALUES (?, ?, ?, ?, ?)',
     );
@@ -210,7 +222,9 @@ export class SqliteQuizRepository implements QuizRepository {
 
   addResult(quizId: number, outcomeId: number, userId: number, score: number, at: string): void {
     this.db
-      .prepare('INSERT INTO quiz_results (quiz_id, outcome_id, user_id, score, created_at) VALUES (?, ?, ?, ?, ?)')
+      .prepare(
+        'INSERT INTO quiz_results (quiz_id, outcome_id, user_id, score, created_at) VALUES (?, ?, ?, ?, ?)',
+      )
       .run(quizId, outcomeId, userId, score, at);
   }
 
@@ -242,7 +256,9 @@ export class SqliteQuizRepository implements QuizRepository {
     if (!row) return null;
     const props = fromRow<Omit<QuizProps, 'questions' | 'outcomes'>>(row);
     const outcomes = this.db
-      .prepare('SELECT id, code, min_score, title, description, category_id FROM quiz_outcomes WHERE quiz_id = ? ORDER BY id')
+      .prepare(
+        'SELECT id, code, min_score, title, description, category_id FROM quiz_outcomes WHERE quiz_id = ? ORDER BY id',
+      )
       .all(props.id)
       .map((outcome) => fromRow<QuizOutcome>(outcome));
     const answers = this.db.prepare(

@@ -37,7 +37,11 @@ function describe(error: unknown): { status: number; code: string; message: stri
   }
   const code = (error as { code?: string }).code ?? '';
   if (code === 'SQLITE_CONSTRAINT_FOREIGNKEY') {
-    return { status: 409, code: 'conflict', message: "Запис пов'язаний з іншими даними, тому дію не виконано" };
+    return {
+      status: 409,
+      code: 'conflict',
+      message: "Запис пов'язаний з іншими даними, тому дію не виконано",
+    };
   }
   if (code.startsWith('SQLITE_CONSTRAINT')) {
     return { status: 409, code: 'conflict', message: 'Такий запис уже існує' };

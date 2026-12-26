@@ -47,7 +47,7 @@ export class OfferNotification implements Notification {
   readonly link = '/partners';
 
   constructor(offer: { title: string; partnerName: string; promoCode: string }) {
-    this.title = `Акція від партнера «${offer.partnerName}»`;
+    this.title = `Акція від партнера: ${offer.partnerName}`;
     this.body = `${offer.title}. Промокод: ${offer.promoCode}`;
   }
 }

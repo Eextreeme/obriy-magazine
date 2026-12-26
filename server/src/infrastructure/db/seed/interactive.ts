@@ -14,8 +14,20 @@ export const SEED_CATEGORIES = [
 ]; // prettier-ignore
 
 export const SEED_PLANS = [
-  { code: 'month', name: 'Місячна', description: 'Спробувати й скасувати будь-коли', price: 9900, periodDays: 30 },
-  { code: 'student', name: 'Студентська', description: 'Семестр читання за ціною двох місяців', price: 19900, periodDays: 150 },
+  {
+    code: 'month',
+    name: 'Місячна',
+    description: 'Спробувати й скасувати будь-коли',
+    price: 9900,
+    periodDays: 30,
+  },
+  {
+    code: 'student',
+    name: 'Студентська',
+    description: 'Семестр читання за ціною двох місяців',
+    price: 19900,
+    periodDays: 150,
+  },
   { code: 'year', name: 'Річна', description: 'Два місяці в подарунок', price: 99000, periodDays: 365 },
 ];
 
@@ -31,7 +43,7 @@ export const SEED_POLLS = [
     question: 'Що ви читаєте в журналі насамперед?',
     isMultiple: true,
     daysAgo: 12,
-    options: ['Маршрути подорожей', 'Інтерв\'ю', 'Поради', 'Аналітику', 'Просто дивлюся фото'],
+    options: ['Маршрути подорожей', "Інтерв'ю", 'Поради', 'Аналітику', 'Просто дивлюся фото'],
     weights: [6, 5, 3, 2, 4],
   },
   {
