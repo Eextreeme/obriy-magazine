@@ -1,0 +1,530 @@
+/* Спільні частини сайту: шапка, підвал, картки статей, рубрики, реклама. */
+
+.section {
+  max-width: var(--page);
+  margin-inline: auto;
+  padding: 40px var(--gutter);
+}
+
+.section-title {
+  margin-block: 0 20px;
+  color: var(--ink);
+  font: 800 clamp(30px, 4vw, 44px) / 1 var(--display);
+}
+
+.section-title:not(:first-child) {
+  margin-top: 48px;
+}
+
+.toolbar .section-title {
+  margin: 0;
+}
+
+/* Лінія обрію розрізає літери: верх кольору землі на небі, низ кольору неба на землі */
+.logo,
+.horizon__title {
+  background: linear-gradient(var(--land) 50%, var(--sky) 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ───────────── Шапка ───────────── */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.header__top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding: 8px var(--gutter);
+}
+
+.logo {
+  --sky: #e08a00;
+  font: 900 46px/1 var(--display);
+  text-decoration: none;
+}
+
+.header__sections {
+  display: flex;
+  gap: 18px;
+  margin-right: auto;
+}
+
+.header__sections a,
+.header__login {
+  padding-block: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.header__sections a:hover,
+.header__sections a.active {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--sun);
+  text-underline-offset: 6px;
+}
+
+.search {
+  position: relative;
+  width: 190px;
+}
+
+.search svg {
+  position: absolute;
+  top: 11px;
+  left: 10px;
+  color: var(--muted);
+}
+
+.search input {
+  min-height: 40px !important;
+  padding-left: 36px !important;
+}
+
+.header__user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.header__menu {
+  display: none;
+}
+
+.bell {
+  position: relative;
+}
+
+.bell__count {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  min-width: 18px;
+  padding-inline: 4px;
+  border-radius: 9px;
+  background: var(--alert);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.header__rubrics {
+  display: flex;
+  gap: 24px;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding: 0 var(--gutter) 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.header__rubrics a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+  font-size: 16px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.header__rubrics a:hover,
+.header__rubrics a.active {
+  text-decoration: underline;
+}
+
+/* ───────────── Рубрика: прапорець «небо / земля» ───────────── */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.tag:hover {
+  text-decoration: underline;
+}
+
+.tag__flag {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(var(--sky) 50%, var(--land) 50%);
+}
+
+.premium-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  background: var(--sun);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ───────────── Банер сторінки ───────────── */
+
+.horizon {
+  position: relative;
+  background: linear-gradient(var(--sky) 50%, var(--land) 50%);
+}
+
+.horizon__title {
+  max-width: var(--page);
+  margin-inline: auto;
+  padding: 36px var(--gutter);
+  font-size: clamp(56px, 13vw, 168px);
+  font-weight: 900;
+  line-height: 0.95;
+}
+
+.horizon__note {
+  background: var(--land);
+  color: var(--paper);
+}
+
+.horizon__note {
+  padding: 0 max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter))) 20px;
+  font-size: 19px;
+}
+
+.horizon:has(.horizon__note) {
+  display: grid;
+  background: none;
+}
+
+.horizon:has(.horizon__note)::before {
+  content: '';
+  grid-area: 1 / 1;
+  background: linear-gradient(var(--sky) 50%, var(--land) 50%);
+}
+
+.horizon:has(.horizon__note) .horizon__title {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+
+/* ───────────── Картки статей ───────────── */
+
+.grid {
+  display: grid;
+  gap: 36px 28px;
+}
+
+.grid--3 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+
+.grid--4 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.story__cover {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-bottom: 8px solid var(--land);
+}
+
+.story__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.story__text {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.story__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.story__title {
+  font-size: 32px;
+}
+
+.story__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.story__title a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.story__byline {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.story--hero .story__cover {
+  aspect-ratio: 16 / 10;
+}
+
+.story--hero .story__title {
+  font-size: clamp(40px, 5.4vw, 72px);
+  line-height: 0.94;
+}
+
+.story--hero .story__lead {
+  max-width: 60ch;
+  font: 400 20px/1.5 var(--reading);
+}
+
+.story--row {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+}
+
+.story--row .story__cover {
+  align-self: start;
+  aspect-ratio: 1;
+}
+
+.story--row .story__title {
+  font-size: 25px;
+}
+
+.front {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 32px;
+}
+
+.front__side {
+  display: grid;
+  gap: 32px;
+  align-content: start;
+}
+
+.front__side .story__lead {
+  display: none;
+}
+
+.rubrics {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+/* Назва рубрики стоїть на лінії обрію */
+.rubrics a {
+  display: grid;
+  grid-template-rows: 1fr 56px;
+  min-height: 176px;
+  background: linear-gradient(var(--sky) calc(100% - 56px), var(--land) 0);
+  color: var(--land);
+  text-decoration: none;
+}
+
+.rubrics span {
+  align-self: end;
+  padding-inline: 14px;
+  font: 900 clamp(28px, 3vw, 44px) / 0.86 var(--display);
+}
+
+.rubrics a:hover {
+  background: linear-gradient(var(--sky) calc(100% - 84px), var(--land) 0);
+}
+
+.rubrics a:hover span {
+  padding-bottom: 28px;
+}
+
+.pager {
+  display: flex;
+  gap: 4px;
+  margin-top: 40px;
+}
+
+.pager button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  background: none;
+}
+
+.pager [aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ───────────── Реклама ───────────── */
+
+.ad {
+  margin-block: 40px;
+  background: var(--mist);
+}
+
+.ad__main {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) 2fr;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.ad__main img {
+  width: 100%;
+  height: 100%;
+  max-height: 220px;
+  object-fit: cover;
+}
+
+.ad__text {
+  display: grid;
+  gap: 6px;
+  align-content: center;
+  padding: 20px 24px;
+  font-family: var(--ui);
+  font-size: 17px;
+}
+
+.ad__text strong {
+  color: var(--ink);
+  font: 800 30px/1 var(--display);
+}
+
+.ad__partner,
+.ad__remove {
+  color: var(--muted);
+  font: 400 14px/1.4 var(--ui);
+}
+
+.ad__remove {
+  display: block;
+  padding: 8px 24px;
+  border-top: 1px solid var(--line);
+  text-align: right;
+}
+
+/* ───────────── Підвал ───────────── */
+
+.footer {
+  --size: clamp(90px, 18vw, 240px);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: end;
+  gap: 40px;
+  margin-top: 32px;
+  padding: 0 var(--gutter) 24px;
+  background: linear-gradient(var(--paper) calc(var(--size) * 0.6), var(--ink) 0);
+  color: #d5deea;
+}
+
+.footer__logo {
+  background: linear-gradient(var(--ink) calc(var(--size) * 0.6), var(--paper) 0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font: 900 var(--size) / 1.2 var(--display);
+}
+
+.footer__text {
+  display: grid;
+  gap: 8px;
+  max-width: 460px;
+  padding-top: calc(var(--size) * 0.6 + 16px);
+  justify-self: end;
+}
+
+.footer a {
+  color: var(--sun);
+}
+
+@media (max-width: 1080px) {
+  .header__sections,
+  .search {
+    display: none;
+  }
+
+  .header__top {
+    flex-wrap: wrap;
+  }
+
+  .header__user {
+    margin-left: auto;
+  }
+
+  .header__menu {
+    display: inline-grid;
+  }
+
+  .is-open .header__sections,
+  .is-open .search {
+    display: flex;
+    flex-wrap: wrap;
+    order: 3;
+    width: 100%;
+  }
+
+  .is-open .search svg {
+    top: 11px;
+  }
+
+  .rubrics {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .front {
+    grid-template-columns: 1fr;
+  }
+
+  .header__user .button--small {
+    padding-inline: 10px;
+    font-size: 15px;
+  }
+
+  .icon-button {
+    width: 40px;
+  }
+
+  .ad__main {
+    grid-template-columns: 1fr;
+  }
+
+  .footer {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .footer__text {
+    justify-self: start;
+    padding-top: 12px;
+  }
+}
