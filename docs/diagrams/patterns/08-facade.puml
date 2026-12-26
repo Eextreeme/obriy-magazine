@@ -1,6 +1,7 @@
 @startuml 08-facade
 !include ../theme.iuml
 class SubscriptionFacade $FACADE {
+  - paying: Set<number>
   + subscribe(userId, planCode, methodToken): Promise<SubscriptionOverview>
   + cancel(userId): SubscriptionOverview
   + resume(userId): SubscriptionOverview

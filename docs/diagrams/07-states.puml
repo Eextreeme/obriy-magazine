@@ -15,7 +15,7 @@ state "Стаття (ArticleState)" as A {
   [*] --> Draft : create
   Draft --> Review : submit [є текст]
   Review --> Draft : reject
-  Review --> Published : publish / article.published
+  Review --> Published : publish / article.published\n(лише вперше)
   Published --> Archived : archive
   Archived --> Draft : restore
 }

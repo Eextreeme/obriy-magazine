@@ -8,7 +8,9 @@ abstract class ReportTemplate<Row> $TEMPLATE {
   # formatCell(value, kind): string
 }
 class ContentReport $TEMPLATE
-class RevenueReport $TEMPLATE
+class RevenueReport $TEMPLATE {
+  # formatCell(value, kind): string
+}
 class CampaignReport $TEMPLATE
 class AudienceReport $TEMPLATE
 ReportTemplate <|-- ContentReport
@@ -24,9 +26,13 @@ interface ReportGenerator {
 interface ReportQueries {
   + content(period): ContentRow[]
   + revenue(period): RevenueRow[]
-  + campaigns(period): CampaignRow[]
+  + campaigns(period): Omit<CampaignRow, 'ctr'>[]
   + audience(period): AudienceRow[]
+  + totals(now): Record<string, number>
 }
 ReportGenerator <|.. ReportTemplate
-ReportTemplate ..> ReportQueries
+ContentReport --> ReportQueries
+RevenueReport --> ReportQueries
+CampaignReport --> ReportQueries
+AudienceReport --> ReportQueries
 @enduml

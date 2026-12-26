@@ -15,6 +15,7 @@ participant "SandboxBankApi" as bank $ADAPTER
 participant "Subscription" as subscription $STATE
 participant "EventBus" as bus $OBSERVER
 participant "NotificationObserver" as observer $OBSERVER
+participant "SubscriptionNotification\nCreator" as creator $FACTORY
 
 reader -> controller : POST /api/me/subscription\n{planCode, methodToken}
 controller -> facade : subscribe(userId, planCode, methodToken)
@@ -34,7 +35,10 @@ else оплату прийнято
   facade -> facade : recordPayment(succeeded)
   facade -> bus : publish(subscription.started)
   bus -> observer : handle(event)
-  observer -> observer : createNotification()\nта доставка каналами
+  observer -> creator : notificationFor(event)
+  creator -> creator : createNotification(event)
+  creator --> observer : SubscriptionNotification
+  observer -> observer : доставка каналами
   facade --> controller : SubscriptionOverview
   controller --> reader : 201 підписка активна
 end

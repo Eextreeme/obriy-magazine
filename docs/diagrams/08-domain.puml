@@ -1,0 +1,201 @@
+@startuml 08-domain
+!include theme.iuml
+hide circle
+hide empty methods
+skinparam nodesep 40
+skinparam ranksep 50
+title Предметна область: сутності, їхні атрибути та зв'язки
+
+enum Role {
+  reader
+  editor
+  admin
+}
+class User {
+  id: number
+  email: string
+  passwordHash: string
+  name: string
+  bio: string
+  role: Role
+  notifyIssues: boolean
+  notifyExclusives: boolean
+  notifyOffers: boolean
+  notifyEmail: boolean
+}
+class Category {
+  id: number
+  slug: string
+  name: string
+  skyColor: string
+  landColor: string
+  position: number
+}
+class Article $STATE {
+  id: number
+  slug: string
+  title: string
+  lead: string
+  coverUrl: string
+  content: BlockData[]
+  isPremium: boolean
+  publishedAt: Date | null
+  --
+  edit(draft, now)
+  perform(action, now)
+  isPublished: boolean
+  isExclusive: boolean
+}
+class ArticleBody $COMPOSITE {
+  nodes: ContentNode[]
+  --
+  readingMinutes(): number
+  preview(blocks): ArticleBody
+  publicPart(): ArticleBody
+}
+class Comment {
+  id: number
+  parentId: number | null
+  body: string
+  status: CommentStatus
+  note: string
+  createdAt: Date
+}
+class Collection {
+  id: number
+  title: string
+  isPublic: boolean
+  shareCode: string
+}
+class Issue $BUILDER {
+  id: number
+  number: number
+  title: string
+  period: string
+  editorNote: string
+  status: draft | released
+  --
+  release(now)
+  replaceWith(revised)
+}
+class IssueSection {
+  title: string
+}
+class IssueItem {
+  kind: article | poll | quiz
+  refId: number
+}
+class Poll {
+  id: number
+  question: string
+  isMultiple: boolean
+  closesAt: Date | null
+  --
+  isOpenAt(now): boolean
+  accept(optionIds, alreadyVoted, now)
+}
+class PollOption {
+  text: string
+  votes: number
+}
+class Quiz $STRATEGY {
+  id: number
+  slug: string
+  title: string
+  kind: personality | knowledge
+  --
+  evaluate(answerIds): QuizScore
+}
+class QuizQuestion {
+  text: string
+}
+class QuizAnswer {
+  text: string
+  outcomeCode: string
+  points: number
+}
+class QuizOutcome {
+  code: string
+  minScore: number
+  title: string
+  description: string
+}
+class Plan {
+  id: number
+  code: string
+  price: number
+  periodDays: number
+  isActive: boolean
+}
+class Subscription $STATE {
+  id: number
+  status: SubscriptionStatus
+  startedAt: Date
+  expiresAt: Date
+  isReminded: boolean
+  --
+  isValidAt(now): boolean
+  cancel()
+  resume()
+  expire()
+}
+class Payment {
+  id: number
+  amount: number
+  status: succeeded | declined
+  reference: string
+}
+class Partner {
+  id: number
+  name: string
+  website: string
+}
+class Campaign {
+  id: number
+  title: string
+  linkUrl: string
+  isActive: boolean
+  startsAt: Date
+  endsAt: Date
+}
+class Offer {
+  id: number
+  title: string
+  promoCode: string
+  validUntil: Date
+  publishedAt: Date | null
+}
+class StoredNotification {
+  id: number
+  topic: NotificationTopic
+  title: string
+  link: string
+  isRead: boolean
+}
+
+User ..> Role
+User "1" --> "*" Article : автор
+User "*" -- "*" Category : інтереси
+Category "1" --> "*" Article
+Article *-- ArticleBody
+Article "1" --> "*" Comment
+User "1" --> "*" Comment
+User "1" --> "*" Collection
+Collection "*" -- "*" Article
+Issue *-- "1..*" IssueSection
+IssueSection *-- "1..*" IssueItem
+IssueItem ..> Article
+IssueItem ..> Poll
+IssueItem ..> Quiz
+Poll *-- "2..10" PollOption
+Quiz *-- "1..*" QuizQuestion
+QuizQuestion *-- "2..*" QuizAnswer
+Quiz *-- "2..*" QuizOutcome
+User "1" --> "*" Subscription
+Plan "1" --> "*" Subscription
+Subscription "0..1" --> "*" Payment
+User "1" --> "*" StoredNotification
+Partner "1" --> "*" Campaign
+Partner "1" --> "*" Offer
+Category "0..1" --> "*" Campaign
+@enduml

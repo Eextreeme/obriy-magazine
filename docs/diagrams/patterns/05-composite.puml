@@ -5,17 +5,23 @@ abstract class ContentNode $COMPOSITE {
   + {abstract} media(): MediaCount
   + {abstract} toJSON(): BlockData
   + isExclusive(): boolean
+  + hasMedia(): boolean
+  + galleries(): GalleryBlock[]
 }
 abstract class ContentGroup $COMPOSITE {
   # children: ContentNode[]
   + words(): number
   + media(): MediaCount
+  + galleries(): GalleryBlock[]
 }
 class TextBlock $COMPOSITE
 class QuoteBlock $COMPOSITE
 class ImageBlock $COMPOSITE
 class VideoBlock $COMPOSITE
-class GalleryBlock $COMPOSITE
+class GalleryBlock $COMPOSITE {
+  + title: string
+  + photos(): Photo[]
+}
 class ExclusiveSection $COMPOSITE {
   + isExclusive(): boolean
 }
@@ -26,6 +32,7 @@ class ArticleBody $COMPOSITE {
   + hasExclusive(): boolean
   + exclusiveMedia(): MediaCount
   + preview(blocks): ArticleBody
+  + galleries(): GalleryBlock[]
 }
 ContentNode <|-- TextBlock
 ContentNode <|-- QuoteBlock

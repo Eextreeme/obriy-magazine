@@ -19,6 +19,7 @@ node "Сервер Node.js" as server #ECF2F6 {
     [Контролери] as controllers
     [Перевірка даних (zod)] as validation
     [OpenAPI та Swagger UI] as openapi
+    interface "HTTP-порти" as httpPorts
   }
   package "application: сценарії" as application #FFF4D3 {
     [Сервіси та фасад підписки] as services
@@ -32,7 +33,8 @@ node "Сервер Node.js" as server #ECF2F6 {
   package "infrastructure: реалізація портів" as infrastructure #FFFFFF {
     [Репозиторії SQLite] as repositories
     [Платіжний адаптер] as payments
-    [Сесії, файли, SSE] as adapters
+    [Сесії] as sessions
+    [Файли, SSE] as adapters
   }
 }
 database "SQLite\nobriy.db" as db
@@ -44,6 +46,8 @@ adapters ..> site : Server-Sent Events
 controllers --> validation
 controllers --> services
 controllers --> reading
+controllers --> ports
+controllers --> httpPorts
 services --> entities
 reading --> entities
 services --> events
@@ -52,7 +56,9 @@ reading --> ports
 events --> ports
 repositories .up.|> ports
 payments .up.|> ports
+sessions .up.|> ports
 adapters .up.|> ports
+adapters .up.|> httpPorts
 repositories --> db
 payments --> bank
 @enduml

@@ -2,11 +2,13 @@
 !include ../theme.iuml
 class Article $STATE {
   - state: ArticleState
+  + edit(draft, now): void
   + perform(action, now): void
   + changeState(state): void
 }
 abstract class ArticleState $STATE {
   + {abstract} actions: ArticleAction[]
+  + requiresText: boolean
   + submit(article): void
   + publish(article, now): void
   + reject(article): void

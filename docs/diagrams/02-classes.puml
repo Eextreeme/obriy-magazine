@@ -20,6 +20,7 @@ package "Читання статті" {
   class EngagementDecorator $DECORATOR
   class ReadTrackingDecorator $DECORATOR
   class AdService
+  class Viewer
 }
 ArticleReader <|.. PublishedArticleReader
 ArticleReader <|.. PremiumAccessProxy
@@ -31,6 +32,7 @@ ArticleReaderDecorator <|-- RelatedArticlesDecorator
 ArticleReaderDecorator <|-- EngagementDecorator
 ArticleReaderDecorator <|-- ReadTrackingDecorator
 AdsDecorator --> AdService
+PremiumAccessProxy ..> Viewer
 
 ' ───────────── Вміст ─────────────
 package "Вміст статті" {
@@ -114,6 +116,7 @@ package "Сповіщення" {
   interface NotificationChannel
   class InAppChannel
   class EmailChannel
+  class SseHub
 }
 NotificationObserver o--> NotificationCreator
 NotificationObserver o--> NotificationChannel
@@ -131,10 +134,12 @@ Notification <|.up. OfferNotification
 Notification <|.up. SubscriptionNotification
 NotificationChannel <|.. InAppChannel
 NotificationChannel <|.. EmailChannel
+InAppChannel --> SseHub
 
 ' ───────────── Підписка ─────────────
 package "Підписка й оплата" {
   class SubscriptionFacade $FACADE
+  class OfferService
   class Subscription $STATE
   abstract class SubscriptionState $STATE
   class ActiveState $STATE
@@ -147,6 +152,7 @@ package "Підписка й оплата" {
 SubscriptionFacade --> Subscription
 SubscriptionFacade --> PaymentGateway
 SubscriptionFacade --> EventBus
+OfferService --> EventBus
 Subscription *--> SubscriptionState
 SubscriptionState <|-- ActiveState
 SubscriptionState <|-- CancelledState
@@ -212,13 +218,20 @@ package "Звіти" {
   class RevenueReport $TEMPLATE
   class CampaignReport $TEMPLATE
   class AudienceReport $TEMPLATE
+  interface ReportGenerator
   interface ReportQueries
+  class SqliteReportQueries
 }
+ReportGenerator <|.. ReportTemplate
 ReportTemplate <|-- ContentReport
 ReportTemplate <|-- RevenueReport
 ReportTemplate <|-- CampaignReport
 ReportTemplate <|-- AudienceReport
-ReportTemplate ..> ReportQueries
+ContentReport --> ReportQueries
+RevenueReport --> ReportQueries
+CampaignReport --> ReportQueries
+AudienceReport --> ReportQueries
+ReportQueries <|.. SqliteReportQueries
 
 ' ───────────── API та дані ─────────────
 package "REST API" {
@@ -228,6 +241,10 @@ package "REST API" {
   class ProfileController
   class AdminController
   class AuthController
+  class AuthService
+  class CollectionService
+  class GalleryService
+  class MediaLibrary
 }
 Controller <|.. ContentController
 Controller <|.. InteractiveController
@@ -240,7 +257,13 @@ ContentController --> CommentService
 InteractiveController --> IssueService
 ProfileController --> SubscriptionFacade
 AdminController --> ArticleService
-AdminController --> ReportTemplate
+AdminController --> ReportGenerator
+AdminController --> OfferService
+AdminController --> MediaLibrary
+AuthController --> AuthService
+ProfileController --> CollectionService
+ProfileController --> SseHub
+ContentController --> GalleryService
 
 package "Дані" {
   class Database $SINGLETON
@@ -248,17 +271,24 @@ package "Дані" {
   class "TableRepository<T>" as TableRepository
   interface ArticleRepository
   class SqliteArticleRepository
-  class "Інші репозиторії SQLite" as OtherRepositories
+  class "Репозиторії однієї таблиці:\nUser, Comment, Collection, Notification,\nPayment, Campaign, Offer" as TableRepositories
+  class "Репозиторії кількох таблиць:\nIssue, Poll, Quiz, Subscription,\nReaderActivity, Outbox" as ComplexRepositories
+  class Connection
 }
 CrudRepository <|.. TableRepository
 ArticleRepository <|.. SqliteArticleRepository
-TableRepository <|-- OtherRepositories
-SqliteArticleRepository --> Database
-TableRepository --> Database
+TableRepository <|-- TableRepositories
+Database *--> Connection
+SqliteArticleRepository --> Connection
+TableRepository --> Connection
+ComplexRepositories --> Connection
+SqliteReportQueries --> Connection
 PublishedArticleReader --> ArticleRepository
 ArticleService --> ArticleRepository
-RecommendationStrategy ..> ArticleRepository
-ReportQueries ..> Database
+InterestStrategy --> ArticleRepository
+HistoryStrategy --> ArticleRepository
+QuizResultStrategy --> ArticleRepository
+PopularityStrategy --> ArticleRepository
 
 ' Розкладка: пакети стоять рядами, приховані зв'язки на вигляд моделі не впливають
 AuthController -[hidden]down-> ArticleService

@@ -23,6 +23,7 @@ actor "Банк\n(тестовий)" as Bank <<система>>
 Reader -up-|> Guest
 Subscriber -up-|> Reader
 Admin -up-|> Editor
+Editor -up-|> Reader
 
 rectangle "Онлайн-журнал «Обрій»" {
   package "Контент" {
@@ -30,6 +31,7 @@ rectangle "Онлайн-журнал «Обрій»" {
     usecase "Знайти статтю" as UC_Search
     usecase "Читати статтю" as UC_Read
     usecase "Переглянути рекламу\nпартнера" as UC_Ad
+    usecase "Переглянути акції\nпартнерів" as UC_Offers
     usecase "Гортати інтерактивний\nвипуск" as UC_Issue
     usecase "Поширити статтю\nв соцмережі" as UC_Share
     usecase "Пройти тест" as UC_Quiz
@@ -70,6 +72,7 @@ Guest -- UC_Search
 Guest -- UC_Read
 Guest -- UC_Issue
 Guest -- UC_Quiz
+Guest -- UC_Offers
 Guest -- UC_Auth
 
 Reader -- UC_Vote
