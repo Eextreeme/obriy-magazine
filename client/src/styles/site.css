@@ -209,7 +209,7 @@ a.tag:hover {
 
 .horizon:has(.horizon__note) {
   display: grid;
-  background: none;
+  background: var(--land);
 }
 
 .horizon:has(.horizon__note)::before {

@@ -200,6 +200,10 @@ export class ArticleBody {
     return new ArticleBody(this.nodes.filter((node) => !node.isExclusive()));
   }
 
+  hasExclusive(): boolean {
+    return this.nodes.some((node) => node.isExclusive());
+  }
+
   /** Скільки фото й відео сховано в ексклюзивних розділах. */
   exclusiveMedia(): MediaCount {
     return sumMedia(this.nodes.filter((node) => node.isExclusive()));

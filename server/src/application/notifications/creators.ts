@@ -79,5 +79,6 @@ export class SubscriptionNotificationCreator extends NotificationCreator<Subscri
 }
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = new Date(iso).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
+  return date.replace(' р.', ' року');
 }

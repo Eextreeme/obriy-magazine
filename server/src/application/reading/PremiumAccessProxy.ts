@@ -27,6 +27,12 @@ export class PremiumAccessProxy implements ArticleReader {
         hiddenMedia: body.media(),
       };
     }
-    return { ...view, body: body.publicPart().toJSON(), hiddenMedia: body.exclusiveMedia() };
+    if (!body.hasExclusive()) return view;
+    return {
+      ...view,
+      access: 'partial',
+      body: body.publicPart().toJSON(),
+      hiddenMedia: body.exclusiveMedia(),
+    };
   }
 }

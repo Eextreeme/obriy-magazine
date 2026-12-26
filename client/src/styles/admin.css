@@ -205,6 +205,10 @@
   max-width: 720px;
 }
 
+.editor > .button {
+  margin-top: 20px;
+}
+
 .editor__columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;

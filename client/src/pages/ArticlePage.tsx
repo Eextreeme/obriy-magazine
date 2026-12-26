@@ -45,7 +45,8 @@ export function ArticlePage() {
         <ArticleBlocks blocks={body} middle={<AdBanner ad={ad} />} />
       </div>
 
-      {access === 'preview' ? <Paywall view={view} /> : <LockedMedia view={view} />}
+      {access === 'preview' && <Paywall view={view} />}
+      {access === 'partial' && <LockedSection view={view} />}
 
       <div className="article__after">
         <ArticleActions key={`${article.id}-${user?.id}`} view={view} />
@@ -105,9 +106,8 @@ function Paywall({ view }: { view: ArticleView }) {
   );
 }
 
-function LockedMedia({ view }: { view: ArticleView }) {
-  const media = describeMedia(view.hiddenMedia);
-  if (!media) return null;
+function LockedSection({ view }: { view: ArticleView }) {
+  const media = describeMedia(view.hiddenMedia) || 'додатковий розділ';
   return (
     <aside className="paywall paywall--small">
       <Sun size={22} aria-hidden="true" />

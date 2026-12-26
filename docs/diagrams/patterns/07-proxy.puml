@@ -20,6 +20,7 @@ class Viewer {
 }
 class ArticleBody $COMPOSITE {
   + publicPart(): ArticleBody
+  + hasExclusive(): boolean
   + exclusiveMedia(): MediaCount
   + preview(blocks): ArticleBody
 }

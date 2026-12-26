@@ -78,7 +78,7 @@ function Checkout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
     () => api.post<SubscriptionOverview>('/me/subscription', { planCode: plan.code, methodToken: token }),
     {
       refresh: [['auth'], ['me'], ['articles'], ['galleries'], ['ads']],
-      success: 'Підписку оформлено. Приємного читання!',
+      // Повідомлення «Підписку оформлено» надійде через потік сповіщень.
       onSuccess: () => {
         onClose();
         navigate('/me/subscription');

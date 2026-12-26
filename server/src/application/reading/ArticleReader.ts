@@ -21,7 +21,8 @@ export interface ShareLink {
 export interface ArticleView {
   article: ArticleCard;
   body: BlockData[];
-  access: 'full' | 'preview';
+  /** full: усе відкрито; partial: приховано ексклюзивні розділи; preview: видно лише вступ. */
+  access: 'full' | 'partial' | 'preview';
   /** Скільки ексклюзивних фото й відео приховано від цього читача. */
   hiddenMedia: MediaCount;
   ad: AdView | null;

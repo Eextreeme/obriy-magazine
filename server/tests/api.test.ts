@@ -94,6 +94,7 @@ describe('Proxy і Decorator: читання статті', () => {
     const slug = await slugOf('Сто куль');
     const guest = await request(app).get(`/api/articles/${slug}`);
     expect(JSON.stringify(guest.body.body)).not.toContain('exclusive');
+    expect(guest.body.access).toBe('partial');
     expect(guest.body.hiddenMedia).toEqual({ photos: 2, videos: 1 });
 
     const premium = await (await login('premium')).get(`/api/articles/${slug}`);

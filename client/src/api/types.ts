@@ -81,7 +81,7 @@ export interface ShareLink {
 export interface ArticleView {
   article: ArticleCard;
   body: Block[];
-  access: 'full' | 'preview';
+  access: 'full' | 'partial' | 'preview';
   hiddenMedia: { photos: number; videos: number };
   ad: Ad | null;
   related: ArticleCard[];

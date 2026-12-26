@@ -23,6 +23,7 @@ class ArticleBody $COMPOSITE {
   + {static} from(blocks): ArticleBody
   + readingMinutes(): number
   + publicPart(): ArticleBody
+  + hasExclusive(): boolean
   + exclusiveMedia(): MediaCount
   + preview(blocks): ArticleBody
 }
