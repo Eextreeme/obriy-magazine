@@ -1,6 +1,6 @@
 import type { Request, RequestHandler, Response, Router } from 'express';
 import type { z, ZodType } from 'zod';
-import { DomainError, ForbiddenError, UnauthorizedError } from '../../domain/shared/errors.js';
+import { ForbiddenError, UnauthorizedError, ValidationError } from '../../domain/shared/errors.js';
 import type { Viewer } from '../../domain/shared/Viewer.js';
 
 /**
@@ -31,6 +31,8 @@ export interface RouteSpec<Body = unknown, Query = unknown> {
   status?: number;
   body?: ZodType<Body>;
   query?: ZodType<Query>;
+  /** Маршрут приймає файл (multipart/form-data, поле file). */
+  upload?: boolean;
   middleware?: RequestHandler[];
   handler(context: RequestContext<Body, Query>): unknown;
 }
@@ -83,17 +85,22 @@ function assertAccess(viewer: Viewer, access: Access): void {
 function parse<T>(schema: ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value ?? {});
   if (result.success) return result.data;
-  const issue = result.error.issues[0];
-  const field = issue?.path.join('.');
-  throw new DomainError(
-    field ? `${issue?.message} (поле ${field})` : 'Неправильні дані',
-    422,
-    'validation_error',
-  );
+  const { path = [], message = 'Неправильні дані' } = result.error.issues[0] ?? {};
+  throw new ValidationError(`${describePlace(path)}${message}`, path.join('.'));
+}
+
+const REPEATED_PARTS: Record<string, string> = {
+  content: 'Блок', sections: 'Розділ', questions: 'Запитання', outcomes: 'Результат', options: 'Варіант',
+}; // prettier-ignore
+
+/** Для списків підказує, де саме помилка: «Блок 2: …». */
+function describePlace([list, index]: PropertyKey[]): string {
+  const label = REPEATED_PARTS[String(list)];
+  return label && typeof index === 'number' ? `${label} ${index + 1}: ` : '';
 }
 
 function parseId(value: unknown): number {
   const id = Number(value);
-  if (!Number.isInteger(id) || id < 1) throw new DomainError('Неправильний ідентифікатор');
+  if (!Number.isInteger(id) || id < 1) throw new ValidationError('Неправильний ідентифікатор', 'id');
   return id;
 }

@@ -20,20 +20,19 @@ export class AuthService {
     if (this.users.findByEmail(email)) {
       throw new ConflictError('Користувач із такою поштою вже зареєстрований');
     }
-    const user = this.users.insert({
+    const user = {
       email,
       name,
       passwordHash: this.hasher.hash(password),
       bio: '',
-      role: 'reader',
+      role: 'reader' as const,
       notifyIssues: true,
       notifyExclusives: true,
       notifyOffers: true,
       notifyEmail: false,
       createdAt: this.clock.now().toISOString(),
-    });
-    this.users.setInterests(user.id, interests);
-    return user;
+    };
+    return this.users.register(user, interests);
   }
 
   login(email: string, password: string): User {

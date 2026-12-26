@@ -14,8 +14,11 @@ export class CommentService {
 
   add(articleId: number, viewer: Viewer & { id: number }, body: string, parentId: number | null): Comment {
     if (!this.articles.findById(articleId)?.isPublished) throw new NotFoundError('Статтю не знайдено');
-    if (parentId !== null && this.comments.findById(parentId)?.articleId !== articleId) {
-      throw new NotFoundError('Коментар, на який ви відповідаєте, не знайдено');
+    if (parentId !== null) {
+      const parent = this.comments.findById(parentId);
+      if (parent?.articleId !== articleId || parent.status !== 'approved') {
+        throw new NotFoundError('Коментар, на який ви відповідаєте, не знайдено');
+      }
     }
 
     const now = this.clock.now();

@@ -25,7 +25,7 @@ import type { PollService } from '../../../application/services/PollService.js';
 import type { QuizService } from '../../../application/services/QuizService.js';
 import type { Article } from '../../../domain/article/Article.js';
 import { ConflictError, NotFoundError } from '../../../domain/shared/errors.js';
-import type { MediaLibrary } from '../../../infrastructure/media/MediaLibrary.js';
+import type { MediaStorage } from '../ports.js';
 import { route, type Access, type Controller, type RouteSpec } from '../route.js';
 import {
   articleActionSchema,
@@ -64,7 +64,7 @@ export interface AdminDependencies {
   outbox: OutboxRepository;
   reports: ReportGenerator[];
   reportQueries: ReportQueries;
-  media: MediaLibrary;
+  media: MediaStorage;
   clock: Clock;
 }
 
@@ -136,6 +136,7 @@ export class AdminController implements Controller {
         tag: TAG,
         summary: `Видалити ${label}`,
         access,
+        status: 204,
         handler: ({ id }) => repository.delete(id()),
       }),
     ];
@@ -194,6 +195,7 @@ export class AdminController implements Controller {
         tag: TAG,
         summary: 'Видалити матеріал',
         access: 'admin',
+        status: 204,
         handler: ({ id }) => articleService.delete(id()),
       }),
     ];
@@ -230,6 +232,23 @@ export class AdminController implements Controller {
         handler: () => issueService.composeMonthly().toProps(),
       }),
       route({
+        method: 'get',
+        path: '/admin/issues/:id',
+        tag: TAG,
+        summary: 'Випуск для редагування',
+        access: 'editor',
+        handler: ({ id }) => issueService.get(id()).toProps(),
+      }),
+      route({
+        method: 'put',
+        path: '/admin/issues/:id',
+        tag: TAG,
+        summary: 'Змінити чернетку випуску',
+        access: 'editor',
+        body: issueSchema,
+        handler: ({ id, body }) => issueService.update(id(), body).toProps(),
+      }),
+      route({
         method: 'post',
         path: '/admin/issues/:id/release',
         tag: TAG,
@@ -243,6 +262,7 @@ export class AdminController implements Controller {
         tag: TAG,
         summary: 'Видалити випуск',
         access: 'admin',
+        status: 204,
         handler: ({ id }) => issues.delete(id()),
       }),
     ];
@@ -279,6 +299,7 @@ export class AdminController implements Controller {
         tag: TAG,
         summary: 'Видалити опитування',
         access: 'editor',
+        status: 204,
         handler: ({ id }) => polls.delete(id()),
       }),
       route({
@@ -297,6 +318,7 @@ export class AdminController implements Controller {
         tag: TAG,
         summary: 'Видалити тест',
         access: 'editor',
+        status: 204,
         handler: ({ id }) => quizzes.delete(id()),
       }),
     ];
@@ -320,6 +342,7 @@ export class AdminController implements Controller {
         tag: TAG,
         summary: 'Схвалити або відхилити коментар',
         access: 'editor',
+        status: 204,
         body: commentStatusSchema,
         handler: ({ id, body }) => comments.setStatus(id(), body.status),
       }),
@@ -360,6 +383,7 @@ export class AdminController implements Controller {
         tag: TAG,
         summary: 'Змінити роль користувача',
         access: 'admin',
+        status: 204,
         body: roleSchema,
         handler: ({ id, body, user }) => {
           if (id() === user.id) throw new ConflictError('Власну роль змінити не можна');
@@ -434,6 +458,7 @@ export class AdminController implements Controller {
         summary: 'Завантажити файл (multipart/form-data, поле file)',
         access: 'editor',
         status: 201,
+        upload: true,
         middleware: [media.receiveFile()],
         handler: ({ req }) => media.describe(req.file),
       }),

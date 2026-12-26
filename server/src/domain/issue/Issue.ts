@@ -28,7 +28,7 @@ export interface IssueProps {
 
 /** Спеціальний випуск. Створюється лише через IssueBuilder або з бази. */
 export class Issue {
-  constructor(private readonly props: IssueProps) {}
+  constructor(private props: IssueProps) {}
 
   get id(): number {
     return this.props.id;
@@ -42,6 +42,13 @@ export class Issue {
     if (this.isReleased) throw new ConflictError('Цей випуск уже вийшов');
     this.props.status = 'released';
     this.props.releasedAt = now;
+  }
+
+  /** Замінює вміст чернетки; номер запису та дата створення лишаються. */
+  replaceWith(revised: Issue): void {
+    if (this.isReleased) throw new ConflictError('Випуск уже вийшов, змінити його не можна');
+    const { id, createdAt } = this.props;
+    this.props = { ...revised.toProps(), id, createdAt };
   }
 
   toProps(): IssueProps {

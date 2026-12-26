@@ -3,7 +3,6 @@ import type {
   CategoryRepository,
   Clock,
   CommentRepository,
-  GalleryPhoto,
   OfferRepository,
   ReaderActivityRepository,
 } from '../../../application/ports.js';
@@ -12,7 +11,7 @@ import type { RecommendationService } from '../../../application/recommendations
 import type { AdService } from '../../../application/services/AdService.js';
 import type { CollectionService } from '../../../application/services/CollectionService.js';
 import type { CommentService } from '../../../application/services/CommentService.js';
-import type { BlockData } from '../../../domain/content/ContentNode.js';
+import type { GalleryService } from '../../../application/services/GalleryService.js';
 import { NotFoundError } from '../../../domain/shared/errors.js';
 import { route, type Controller, type RouteSpec } from '../route.js';
 import { articleQuerySchema, commentSchema, shareSchema } from '../schemas.js';
@@ -27,6 +26,7 @@ export class ContentController implements Controller {
     private readonly comments: CommentRepository,
     private readonly commentService: CommentService,
     private readonly collections: CollectionService,
+    private readonly galleries: GalleryService,
     private readonly recommendations: RecommendationService,
     private readonly ads: AdService,
     private readonly offers: OfferRepository,
@@ -82,7 +82,7 @@ export class ContentController implements Controller {
         tag: 'Контент',
         summary: 'Фотогалереї з опублікованих статей',
         access: 'public',
-        handler: ({ viewer }) => this.galleries(viewer.canReadExclusive),
+        handler: ({ viewer }) => this.galleries.list(viewer),
       }),
       route({
         method: 'put',
@@ -139,6 +139,7 @@ export class ContentController implements Controller {
         tag: 'Взаємодія',
         summary: 'Видалити власний коментар',
         access: 'user',
+        status: 204,
         handler: ({ id, user }) => this.commentService.remove(id(), user),
       }),
       route({
@@ -171,6 +172,7 @@ export class ContentController implements Controller {
         tag: 'Партнери',
         summary: 'Зафіксувати перехід за рекламою',
         access: 'public',
+        status: 204,
         handler: ({ id }) => this.ads.click(id()),
       }),
     ];
@@ -182,32 +184,6 @@ export class ContentController implements Controller {
     return { liked, likes: this.activity.likesOf(articleId) };
   }
 
-  private galleries(
-    canReadExclusive: boolean,
-  ): { title: string; articleSlug: string; photos: GalleryPhoto[] }[] {
-    return this.articles
-      .publishedBodies()
-      .filter((article) => canReadExclusive || !article.isPremium)
-      .flatMap((article) =>
-        collectGalleries(article.content, canReadExclusive).map((gallery) => ({
-          title: gallery.title || article.title,
-          articleSlug: article.slug,
-          photos: gallery.children.flatMap((child) =>
-            child.type === 'image'
-              ? [
-                  {
-                    url: child.url,
-                    caption: child.caption ?? '',
-                    articleSlug: article.slug,
-                    articleTitle: article.title,
-                  },
-                ]
-              : [],
-          ),
-        })),
-      );
-  }
-
   private requirePublished(articleId: number): void {
     if (!this.articles.findById(articleId)?.isPublished) throw new NotFoundError('Статтю не знайдено');
   }
@@ -215,14 +191,4 @@ export class ContentController implements Controller {
   private now(): string {
     return this.clock.now().toISOString();
   }
-}
-
-type Gallery = Extract<BlockData, { type: 'gallery' }>;
-
-function collectGalleries(blocks: BlockData[], includeExclusive: boolean): Gallery[] {
-  return blocks.flatMap((block) => {
-    if (block.type === 'gallery') return [block];
-    if (block.type === 'exclusive' && includeExclusive) return collectGalleries(block.children, true);
-    return [];
-  });
 }

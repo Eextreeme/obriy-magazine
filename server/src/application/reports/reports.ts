@@ -79,7 +79,7 @@ export class RevenueReport extends ReportTemplate<RevenueRow> {
   readonly title = 'Доходи від підписок';
   protected readonly chart = { label: 'plan', value: 'revenue' } as const;
   protected readonly columns: ReportColumn<RevenueRow>[] = [
-    { key: 'month', title: 'Місяць', kind: 'text' },
+    { key: 'month', title: 'Місяць', kind: 'month' },
     { key: 'plan', title: 'Тариф', kind: 'text' },
     { key: 'payments', title: 'Оплат', kind: 'number' },
     { key: 'revenue', title: 'Сума, грн', kind: 'money' },
@@ -101,6 +101,13 @@ export class RevenueReport extends ReportTemplate<RevenueRow> {
       { label: 'Оплат', value: payments, kind: 'number' },
       { label: 'Середній платіж', value: payments ? Math.round(revenue / payments) : 0, kind: 'money' },
     ];
+  }
+
+  /** Excel перетворив би «2026-12» на дату, тому місяць записуємо словами. */
+  protected override formatCell(value: unknown, kind: ReportColumn<RevenueRow>['kind']): string {
+    if (kind !== 'month') return super.formatCell(value, kind);
+    const month = new Date(`${String(value)}-01T12:00:00Z`);
+    return month.toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' }).replace(' р.', '');
   }
 }
 

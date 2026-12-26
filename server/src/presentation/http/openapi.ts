@@ -19,11 +19,7 @@ export function buildOpenApi(specs: RouteSpec[], serverUrl: string): object {
       description: ACCESS_NOTE[spec.access],
       ...(spec.access === 'public' ? {} : { security: [{ session: [] }] }),
       parameters: [...pathParameters(spec.path), ...queryParameters(spec)],
-      ...(spec.body
-        ? {
-            requestBody: { required: true, content: { 'application/json': { schema: toSchema(spec.body) } } },
-          }
-        : {}),
+      ...requestBody(spec),
       responses: {
         [spec.status ?? 200]: { description: 'Успішно' },
         ...(spec.access === 'public' ? {} : { 401: { description: 'Потрібен вхід' } }),
@@ -44,6 +40,15 @@ export function buildOpenApi(specs: RouteSpec[], serverUrl: string): object {
     components: { securitySchemes: { session: { type: 'apiKey', in: 'cookie', name: 'session' } } },
     paths,
   };
+}
+
+function requestBody({ body, upload }: RouteSpec): object {
+  if (upload) {
+    const file = { type: 'object', properties: { file: { type: 'string', format: 'binary' } } };
+    return { requestBody: { required: true, content: { 'multipart/form-data': { schema: file } } } };
+  }
+  if (!body) return {};
+  return { requestBody: { required: true, content: { 'application/json': { schema: toSchema(body) } } } };
 }
 
 function toSchema(schema: z.ZodType): object {

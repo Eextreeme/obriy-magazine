@@ -16,8 +16,10 @@ export class OfferService {
     const offer = this.offers.findById(id);
     if (!offer) throw new NotFoundError('Акцію не знайдено');
     if (offer.publishedAt) throw new ConflictError('Цю акцію вже опубліковано');
+    const now = this.clock.now().toISOString();
+    if (offer.validUntil <= now) throw new ConflictError('Строк акції вже минув. Змініть дату «Діє до»');
 
-    const published = this.offers.update(id, { publishedAt: this.clock.now().toISOString() });
+    const published = this.offers.update(id, { publishedAt: now });
     this.events.publish({
       type: 'offer.published',
       offerId: id,

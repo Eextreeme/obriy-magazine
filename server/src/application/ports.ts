@@ -50,7 +50,8 @@ export interface UserListItem {
 export interface UserRepository {
   findById(id: number): User | null;
   findByEmail(email: string): User | null;
-  insert(user: New<User>): User;
+  /** Створює користувача разом з інтересами: або все, або нічого. */
+  register(user: New<User>, interests: number[]): User;
   update(id: number, changes: Partial<New<User>>): User;
   interestsOf(userId: number): number[];
   setInterests(userId: number, categoryIds: number[]): void;
@@ -105,13 +106,6 @@ export interface AdminArticleRow {
   updatedAt: string;
 }
 
-export interface GalleryPhoto {
-  url: string;
-  caption: string;
-  articleSlug: string;
-  articleTitle: string;
-}
-
 export interface ArticleRepository {
   findById(id: number): Article | null;
   findBySlug(slug: string): Article | null;
@@ -160,6 +154,7 @@ export interface CommentRepository {
   insert(comment: New<Comment>): Comment;
   setStatus(id: number, status: CommentStatus): void;
   delete(id: number): void;
+  /** Схвалені коментарі; відповіді на приховані коментарі не потрапляють. */
   approvedFor(articleId: number): CommentView[];
   byStatus(status: CommentStatus): CommentView[];
   countSince(userId: number, since: string): number;

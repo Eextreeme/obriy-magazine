@@ -30,6 +30,17 @@ export abstract class ContentNode {
   isExclusive(): boolean {
     return false;
   }
+
+  /** Чи є в блоці фото або відео. */
+  hasMedia(): boolean {
+    const { photos, videos } = this.media();
+    return photos + videos > 0;
+  }
+
+  /** Галереї в цьому вузлі та його нащадках. */
+  galleries(): GalleryBlock[] {
+    return [];
+  }
 }
 
 // ───────────── Листки ─────────────
@@ -135,6 +146,10 @@ export abstract class ContentGroup extends ContentNode {
     return sumMedia(this.children);
   }
 
+  override galleries(): GalleryBlock[] {
+    return this.children.flatMap((child) => child.galleries());
+  }
+
   protected childrenData(): BlockData[] {
     return this.children.map((child) => child.toJSON());
   }
@@ -143,9 +158,19 @@ export abstract class ContentGroup extends ContentNode {
 export class GalleryBlock extends ContentGroup {
   constructor(
     children: ContentNode[],
-    private readonly title?: string,
+    readonly title?: string,
   ) {
     super(children);
+  }
+
+  override galleries(): GalleryBlock[] {
+    return [this];
+  }
+
+  photos(): { url: string; caption: string }[] {
+    return this.childrenData().flatMap((child) =>
+      child.type === 'image' ? [{ url: child.url, caption: child.caption ?? '' }] : [],
+    );
   }
 
   toJSON(): BlockData {
@@ -209,9 +234,17 @@ export class ArticleBody {
     return sumMedia(this.nodes.filter((node) => node.isExclusive()));
   }
 
-  /** Перші кілька блоків для попереднього перегляду платної статті. */
+  /** Перші кілька текстових блоків платної статті. Фото й відео до уривка не потрапляють. */
   preview(blocks: number): ArticleBody {
-    return new ArticleBody(this.publicPart().nodes.slice(0, blocks));
+    return new ArticleBody(
+      this.publicPart()
+        .nodes.filter((node) => !node.hasMedia())
+        .slice(0, blocks),
+    );
+  }
+
+  galleries(): GalleryBlock[] {
+    return this.nodes.flatMap((node) => node.galleries());
   }
 
   toJSON(): BlockData[] {

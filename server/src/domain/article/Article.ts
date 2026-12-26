@@ -51,28 +51,18 @@ export class Article {
     return ArticleBody.from(this.props.content);
   }
 
+  /** Чи є в матеріалі щось лише для передплатників. */
+  get isExclusive(): boolean {
+    return this.props.isPremium || this.body.hasExclusive();
+  }
+
   edit(draft: ArticleDraft, now: string): void {
+    if (this.state.requiresText) assertHasText(ArticleBody.from(draft.content));
     this.props = { ...this.props, ...draft, updatedAt: now };
   }
 
   perform(action: ArticleAction, now: string): void {
-    switch (action) {
-      case 'submit':
-        this.state.submit(this);
-        break;
-      case 'publish':
-        this.state.publish(this, now);
-        break;
-      case 'reject':
-        this.state.reject(this);
-        break;
-      case 'archive':
-        this.state.archive(this);
-        break;
-      case 'restore':
-        this.state.restore(this);
-        break;
-    }
+    this.state[action](this, now); // назви дій збігаються з методами стану
     this.props.updatedAt = now;
   }
 
@@ -89,12 +79,14 @@ export class Article {
   }
 
   assertReadyForReview(): void {
-    if (this.body.words() === 0) {
-      throw new DomainError('Додайте текст, перш ніж надсилати матеріал на перевірку');
-    }
+    assertHasText(this.body);
   }
 
   toProps(): ArticleProps {
     return { ...this.props };
   }
+}
+
+function assertHasText(body: ArticleBody): void {
+  if (body.words() === 0) throw new DomainError('Додайте до матеріалу текст');
 }

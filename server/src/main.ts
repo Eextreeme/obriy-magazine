@@ -11,7 +11,7 @@ const container = compose(config);
 
 if (container.database.isEmpty) {
   console.log('База порожня: додаю демонстраційні дані…');
-  seed(container.database.connection, container.hasher);
+  seed(container.database.connection, container.hasher, config.seedPassword);
 }
 
 container.subscriptions.checkExpirations();

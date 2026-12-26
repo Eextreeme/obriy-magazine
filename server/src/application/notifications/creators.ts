@@ -37,7 +37,7 @@ export class ExclusiveNotificationCreator extends NotificationCreator<'article.p
   readonly eventTypes = ['article.published'] as const;
 
   protected createNotification(event: EventOf<'article.published'>): Notification | null {
-    return event.isPremium ? new ExclusiveNotification(event) : null;
+    return event.isExclusive ? new ExclusiveNotification(event) : null;
   }
 }
 

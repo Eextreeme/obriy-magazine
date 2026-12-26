@@ -1,8 +1,9 @@
 import type { Response } from 'express';
 import type { RealtimeGateway } from '../../application/ports.js';
+import type { LiveConnections } from '../../presentation/http/ports.js';
 
 /** Server-Sent Events: тримає відкриті з'єднання й миттєво надсилає сповіщення у вкладки читача. */
-export class SseHub implements RealtimeGateway {
+export class SseHub implements RealtimeGateway, LiveConnections {
   private readonly connections = new Map<number, Set<Response>>();
 
   connect(userId: number, response: Response): void {

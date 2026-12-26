@@ -2,6 +2,7 @@ import type {
   CollectionRepository,
   CommentRepository,
   CommentView,
+  New,
   NotificationRepository,
   OutboxEmail,
   OutboxRepository,
@@ -41,6 +42,14 @@ export class SqliteUserRepository extends TableRepository<User> implements UserR
   findByEmail(email: string): User | null {
     const row = this.db.prepare('SELECT * FROM users WHERE email = ?').get(email);
     return row ? fromRow<User>(row) : null;
+  }
+
+  register(user: New<User>, interests: number[]): User {
+    return this.db.transaction(() => {
+      const saved = this.insert(user);
+      this.setInterests(saved.id, interests);
+      return saved;
+    })();
   }
 
   interestsOf(userId: number): number[] {
@@ -191,7 +200,12 @@ export class SqliteCommentRepository extends TableRepository<Comment> implements
 
   approvedFor(articleId: number): CommentView[] {
     return this.db
-      .prepare(`${COMMENT_SELECT} WHERE m.article_id = ? AND m.status = 'approved' ORDER BY m.created_at`)
+      .prepare(
+        `${COMMENT_SELECT} LEFT JOIN comments parent ON parent.id = m.parent_id
+         WHERE m.article_id = ? AND m.status = 'approved'
+           AND (m.parent_id IS NULL OR parent.status = 'approved')
+         ORDER BY m.created_at`,
+      )
       .all(articleId)
       .map((row) => fromRow<CommentView>(row));
   }

@@ -10,7 +10,7 @@ import type {
 import type { CollectionService } from '../../../application/services/CollectionService.js';
 import type { SubscriptionFacade } from '../../../application/subscriptions/SubscriptionFacade.js';
 import { NotFoundError } from '../../../domain/shared/errors.js';
-import type { SseHub } from '../../../infrastructure/realtime/SseHub.js';
+import type { LiveConnections } from '../ports.js';
 import { route, type Controller, type RouteSpec } from '../route.js';
 import {
   collectionPatchSchema,
@@ -31,7 +31,7 @@ export class ProfileController implements Controller {
     private readonly notifications: NotificationRepository,
     private readonly quizzes: QuizRepository,
     private readonly subscriptions: SubscriptionFacade,
-    private readonly realtime: SseHub,
+    private readonly realtime: LiveConnections,
     private readonly clock: Clock,
   ) {}
 
@@ -53,6 +53,7 @@ export class ProfileController implements Controller {
         tag,
         summary: 'Змінити профіль і налаштування сповіщень',
         access: 'user',
+        status: 204,
         body: profileSchema,
         handler: ({ user, body }) => {
           this.users.update(user.id, body);
@@ -64,6 +65,7 @@ export class ProfileController implements Controller {
         tag,
         summary: 'Обрати цікаві рубрики',
         access: 'user',
+        status: 204,
         body: interestsSchema,
         handler: ({ user, body }) => this.users.setInterests(user.id, body.categoryIds),
       }),
@@ -155,6 +157,7 @@ export class ProfileController implements Controller {
         tag,
         summary: 'Видалити підбірку',
         access: 'user',
+        status: 204,
         handler: ({ user, id }) => this.collections.delete(id(), user.id),
       }),
       route({
@@ -163,6 +166,7 @@ export class ProfileController implements Controller {
         tag,
         summary: 'Додати статтю до підбірки',
         access: 'user',
+        status: 204,
         handler: ({ user, id }) => this.collections.addArticle(id(), user.id, id('articleId')),
       }),
       route({
@@ -171,6 +175,7 @@ export class ProfileController implements Controller {
         tag,
         summary: 'Прибрати статтю з підбірки',
         access: 'user',
+        status: 204,
         handler: ({ user, id }) => this.collections.removeArticle(id(), user.id, id('articleId')),
       }),
     ];
@@ -244,6 +249,7 @@ export class ProfileController implements Controller {
         tag,
         summary: 'Позначити всі сповіщення прочитаними',
         access: 'user',
+        status: 204,
         handler: ({ user }) => this.notifications.markAllRead(user.id),
       }),
       route({
@@ -252,6 +258,7 @@ export class ProfileController implements Controller {
         tag,
         summary: 'Позначити сповіщення прочитаним',
         access: 'user',
+        status: 204,
         handler: ({ user, id }) => this.notifications.markRead(user.id, id()),
       }),
     ];

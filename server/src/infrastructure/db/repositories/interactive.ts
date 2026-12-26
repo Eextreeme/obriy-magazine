@@ -14,10 +14,13 @@ import {
   type QuizQuestion,
 } from '../../../domain/engagement/Quiz.js';
 import { Issue, type IssueItem, type IssueProps, type IssueSection } from '../../../domain/issue/Issue.js';
+import { NotFoundError } from '../../../domain/shared/errors.js';
 import type { Connection } from '../Database.js';
 import { fromRow } from '../TableRepository.js';
 
 /** Репозиторії складених об'єктів: випуски, опитування й тести лежать у кількох таблицях. */
+
+type IssueRow = Omit<IssueProps, 'id' | 'sections'>;
 
 export class SqliteIssueRepository implements IssueRepository {
   constructor(private readonly db: Connection) {}
@@ -40,43 +43,56 @@ export class SqliteIssueRepository implements IssueRepository {
 
   save(issue: Issue): Issue {
     const { id, sections, ...row } = issue.toProps();
-    if (id !== 0) {
-      this.db
-        .prepare('UPDATE issues SET status = @status, released_at = @releasedAt WHERE id = @id')
-        .run({ id, status: row.status, releasedAt: row.releasedAt });
-      return this.findById(id)!;
-    }
+    const issueId = this.db.transaction(() => {
+      const savedId = id === 0 ? this.insertRow(row) : this.updateRow(id, row);
+      this.replaceSections(savedId, sections);
+      return savedId;
+    })();
+    return this.findById(issueId)!;
+  }
 
+  delete(id: number): void {
+    const { changes } = this.db.prepare('DELETE FROM issues WHERE id = ?').run(id);
+    if (changes === 0) throw new NotFoundError('Випуск не знайдено');
+  }
+
+  nextNumber(): number {
+    return this.db.prepare('SELECT COALESCE(MAX(number), 0) + 1 FROM issues').pluck().get() as number;
+  }
+
+  private insertRow(row: IssueRow): number {
+    const { lastInsertRowid } = this.db
+      .prepare(
+        `INSERT INTO issues (slug, number, title, period, cover_url, editor_note, status, released_at, created_at)
+         VALUES (@slug, @number, @title, @period, @coverUrl, @editorNote, @status, @releasedAt, @createdAt)`,
+      )
+      .run(row);
+    return Number(lastInsertRowid);
+  }
+
+  private updateRow(id: number, row: IssueRow): number {
+    this.db
+      .prepare(
+        `UPDATE issues SET slug = @slug, number = @number, title = @title, period = @period,
+           cover_url = @coverUrl, editor_note = @editorNote, status = @status, released_at = @releasedAt
+         WHERE id = @id`,
+      )
+      .run({ ...row, id });
+    return id;
+  }
+
+  private replaceSections(issueId: number, sections: IssueSection[]): void {
     const insertSection = this.db.prepare(
       'INSERT INTO issue_sections (issue_id, title, position) VALUES (?, ?, ?)',
     );
     const insertItem = this.db.prepare(
       'INSERT INTO issue_items (section_id, kind, ref_id, position) VALUES (?, ?, ?, ?)',
     );
-    const issueId = this.db.transaction(() => {
-      const { lastInsertRowid } = this.db
-        .prepare(
-          `INSERT INTO issues (slug, number, title, period, cover_url, editor_note, status, released_at, created_at)
-           VALUES (@slug, @number, @title, @period, @coverUrl, @editorNote, @status, @releasedAt, @createdAt)`,
-        )
-        .run(row);
-      sections.forEach((section, sectionIndex) => {
-        const saved = insertSection.run(lastInsertRowid, section.title, sectionIndex);
-        section.items.forEach((item, index) =>
-          insertItem.run(saved.lastInsertRowid, item.kind, item.refId, index),
-        );
-      });
-      return Number(lastInsertRowid);
-    })();
-    return this.findById(issueId)!;
-  }
-
-  delete(id: number): void {
-    this.db.prepare('DELETE FROM issues WHERE id = ?').run(id);
-  }
-
-  nextNumber(): number {
-    return this.db.prepare('SELECT COALESCE(MAX(number), 0) + 1 FROM issues').pluck().get() as number;
+    this.db.prepare('DELETE FROM issue_sections WHERE issue_id = ?').run(issueId);
+    sections.forEach((section, sectionIndex) => {
+      const { lastInsertRowid } = insertSection.run(issueId, section.title, sectionIndex);
+      section.items.forEach((item, index) => insertItem.run(lastInsertRowid, item.kind, item.refId, index));
+    });
   }
 
   private load(row: unknown): Issue | null {
@@ -134,7 +150,8 @@ export class SqlitePollRepository implements PollRepository {
   }
 
   delete(id: number): void {
-    this.db.prepare('DELETE FROM polls WHERE id = ?').run(id);
+    const { changes } = this.db.prepare('DELETE FROM polls WHERE id = ?').run(id);
+    if (changes === 0) throw new NotFoundError('Опитування не знайдено');
     this.db.prepare("DELETE FROM issue_items WHERE kind = 'poll' AND ref_id = ?").run(id);
   }
 
@@ -216,7 +233,8 @@ export class SqliteQuizRepository implements QuizRepository {
   }
 
   delete(id: number): void {
-    this.db.prepare('DELETE FROM quizzes WHERE id = ?').run(id);
+    const { changes } = this.db.prepare('DELETE FROM quizzes WHERE id = ?').run(id);
+    if (changes === 0) throw new NotFoundError('Тест не знайдено');
     this.db.prepare("DELETE FROM issue_items WHERE kind = 'quiz' AND ref_id = ?").run(id);
   }
 

@@ -16,6 +16,8 @@ export abstract class ArticleState {
   /** Дії, які інтерфейс може запропонувати редактору. */
   abstract readonly actions: ArticleAction[];
   protected abstract readonly label: string;
+  /** На перевірці та в журналі матеріал не може бути порожнім. */
+  readonly requiresText: boolean = false;
 
   submit(_article: Article): void {
     this.refuse('надіслати на перевірку');
@@ -57,6 +59,7 @@ export class ReviewState extends ArticleState {
   readonly status = 'review';
   readonly actions: ArticleAction[] = ['publish', 'reject'];
   protected readonly label = 'На перевірці';
+  override readonly requiresText = true;
 
   override publish(article: Article, now: string): void {
     article.markPublished(now);
@@ -72,6 +75,7 @@ export class PublishedState extends ArticleState {
   readonly status = 'published';
   readonly actions: ArticleAction[] = ['archive'];
   protected readonly label = 'Опубліковано';
+  override readonly requiresText = true;
 
   override archive(article: Article): void {
     article.changeState(new ArchivedState());

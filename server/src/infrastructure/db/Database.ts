@@ -8,15 +8,16 @@ export type Connection = SqliteDatabase.Database;
  * Патерн SINGLETON (Одинак).
  *
  * SQLite дозволяє лише одного записувача, тому весь процес користується одним з'єднанням.
- * getInstance() викликає тільки composition-root, а репозиторії отримують готове з'єднання
- * через конструктор. Так глобальний стан не просочується в бізнес-логіку й тести лишаються простими.
+ * getInstance() викликають лише точки входу: composition-root і команда наповнення бази.
+ * Репозиторії отримують готове з'єднання через конструктор, тож глобальний стан
+ * не просочується в бізнес-логіку й тести лишаються простими.
  */
 export class Database {
   private static instance: Database | null = null;
 
   readonly connection: Connection;
 
-  private constructor(path: string) {
+  private constructor(private readonly path: string) {
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
     this.connection = new SqliteDatabase(path);
     this.connection.pragma('journal_mode = WAL');
@@ -26,6 +27,9 @@ export class Database {
 
   static getInstance(path: string): Database {
     Database.instance ??= new Database(path);
+    if (Database.instance.path !== path) {
+      throw new Error(`Базу вже відкрито з файлу ${Database.instance.path}`);
+    }
     return Database.instance;
   }
 

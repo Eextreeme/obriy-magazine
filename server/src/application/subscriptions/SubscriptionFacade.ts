@@ -1,4 +1,4 @@
-import { NotFoundError, PaymentDeclinedError } from '../../domain/shared/errors.js';
+import { ConflictError, NotFoundError, PaymentDeclinedError } from '../../domain/shared/errors.js';
 import type { Payment, Plan } from '../../domain/shared/types.js';
 import { Subscription } from '../../domain/subscription/Subscription.js';
 import type { SubscriptionStatus } from '../../domain/subscription/SubscriptionState.js';
@@ -7,6 +7,7 @@ import type {
   Clock,
   PaymentGateway,
   PaymentRepository,
+  PaymentResult,
   PlanRepository,
   SubscriptionRepository,
 } from '../ports.js';
@@ -25,6 +26,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * Контролер бачить лише subscribe(), cancel(), resume() та overview().
  */
 export class SubscriptionFacade {
+  /** Читачі, чий платіж саме обробляє банк. Захищає від подвійного списання. */
+  private readonly paying = new Set<number>();
+
   constructor(
     private readonly plans: PlanRepository,
     private readonly subscriptions: SubscriptionRepository,
@@ -36,18 +40,14 @@ export class SubscriptionFacade {
 
   async subscribe(userId: number, planCode: string, methodToken: string): Promise<SubscriptionOverview> {
     const plan = this.activePlan(planCode);
-    const result = await this.gateway.charge({
-      amount: plan.price,
-      description: `Підписка «${plan.name}»`,
-      methodToken,
-    });
+    const result = await this.charge(userId, plan, methodToken);
 
     if (!result.succeeded) {
       this.recordPayment(userId, plan, null, 'declined', result.reference);
       throw new PaymentDeclinedError(result.message);
     }
 
-    const previous = this.subscriptions.findCurrent(userId) ?? undefined;
+    const previous = this.findCurrent(userId) ?? undefined;
     const subscription = this.subscriptions.save(
       Subscription.start(userId, plan, this.clock.now(), previous),
     );
@@ -76,7 +76,7 @@ export class SubscriptionFacade {
   }
 
   overview(userId: number): SubscriptionOverview {
-    const current = this.subscriptions.findCurrent(userId);
+    const current = this.findCurrent(userId);
     return {
       current: current && {
         status: current.status,
@@ -99,14 +99,41 @@ export class SubscriptionFacade {
     for (const subscription of this.subscriptions.findEndingBefore(soon.toISOString())) {
       const { userId, expiresAt } = subscription;
       if (new Date(expiresAt) <= now) {
-        subscription.expire();
-        this.subscriptions.save(subscription);
-        if (!this.hasAccess(userId)) this.events.publish({ type: 'subscription.expired', userId });
+        this.finish(subscription);
       } else if (subscription.needsReminder() && this.isLatest(subscription)) {
         subscription.markReminded();
         this.subscriptions.save(subscription);
         this.events.publish({ type: 'subscription.ending', userId, expiresAt });
       }
+    }
+  }
+
+  /** Остання підписка читача. Якщо строк щойно минув, не чекає на регулярну перевірку. */
+  private findCurrent(userId: number): Subscription | null {
+    const subscription = this.subscriptions.findCurrent(userId);
+    const isOverdue = subscription && new Date(subscription.expiresAt) <= this.clock.now();
+    if (isOverdue && subscription.status !== 'expired') this.finish(subscription);
+    return subscription;
+  }
+
+  private finish(subscription: Subscription): void {
+    const { userId } = subscription;
+    subscription.expire();
+    this.subscriptions.save(subscription);
+    if (!this.hasAccess(userId)) this.events.publish({ type: 'subscription.expired', userId });
+  }
+
+  private async charge(userId: number, plan: Plan, methodToken: string): Promise<PaymentResult> {
+    if (this.paying.has(userId)) throw new ConflictError('Попередній платіж ще обробляється');
+    this.paying.add(userId);
+    try {
+      return await this.gateway.charge({
+        amount: plan.price,
+        description: `Підписка «${plan.name}»`,
+        methodToken,
+      });
+    } finally {
+      this.paying.delete(userId);
     }
   }
 
@@ -122,7 +149,7 @@ export class SubscriptionFacade {
   }
 
   private requireCurrent(userId: number): Subscription {
-    const subscription = this.subscriptions.findCurrent(userId);
+    const subscription = this.findCurrent(userId);
     if (!subscription) throw new NotFoundError('У вас ще немає підписки');
     return subscription;
   }

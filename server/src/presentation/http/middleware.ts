@@ -25,17 +25,26 @@ export function identifyViewer(
 /** Єдине місце, де помилки перетворюються на відповіді API. */
 export const handleErrors: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) return next(error);
-  const { status, code, message } = describe(error);
+  const { status, code, message, field } = describe(error);
   if (status >= 500) console.error(error);
-  res.status(status).json({ error: { code, message } });
+  res.status(status).json({ error: { code, message, field } });
 };
 
-function describe(error: unknown): { status: number; code: string; message: string } {
+interface ErrorView {
+  status: number;
+  code: string;
+  message: string;
+  field?: string;
+}
+
+function describe(error: unknown): ErrorView {
   if (error instanceof DomainError) return error;
   if (error instanceof MulterError) {
-    return { status: 413, code: 'upload_error', message: 'Файл завеликий: дозволено до 20 МБ' };
+    return error.code === 'LIMIT_FILE_SIZE'
+      ? { status: 413, code: 'too_large', message: 'Файл завеликий: дозволено до 20 МБ' }
+      : { status: 400, code: 'bad_request', message: 'Надішліть один файл у полі file' };
   }
-  const code = (error as { code?: string }).code ?? '';
+  const { code = '', status = 500 } = error as { code?: string; status?: number };
   if (code === 'SQLITE_CONSTRAINT_FOREIGNKEY') {
     return {
       status: 409,
@@ -46,8 +55,9 @@ function describe(error: unknown): { status: number; code: string; message: stri
   if (code.startsWith('SQLITE_CONSTRAINT')) {
     return { status: 409, code: 'conflict', message: 'Такий запис уже існує' };
   }
-  if ((error as { type?: string }).type === 'entity.parse.failed') {
-    return { status: 400, code: 'bad_request', message: 'Тіло запиту має бути у форматі JSON' };
-  }
+  // Помилки самого Express: пошкоджений JSON, завеликий запит, відсутній файл.
+  if (status === 404) return { status, code: 'not_found', message: 'Файл не знайдено' };
+  if (status === 413) return { status, code: 'too_large', message: 'Запит завеликий' };
+  if (status >= 400 && status < 500) return { status, code: 'bad_request', message: 'Неправильний запит' };
   return { status: 500, code: 'internal_error', message: 'Помилка на сервері. Спробуйте ще раз' };
 }

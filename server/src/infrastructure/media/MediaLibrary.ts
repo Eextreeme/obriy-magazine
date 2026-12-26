@@ -4,6 +4,7 @@ import { extname } from 'node:path';
 import type { RequestHandler } from 'express';
 import multer from 'multer';
 import { DomainError } from '../../domain/shared/errors.js';
+import type { MediaFile, MediaStorage } from '../../presentation/http/ports.js';
 
 const EXTENSIONS: Record<string, string> = {
   'image/jpeg': '.jpg',
@@ -12,13 +13,8 @@ const EXTENSIONS: Record<string, string> = {
   'video/mp4': '.mp4',
 };
 
-export interface MediaFile {
-  url: string;
-  kind: 'image' | 'video';
-}
-
 /** Бібліотека файлів: стандартні фото журналу та завантаження редакції. */
-export class MediaLibrary {
+export class MediaLibrary implements MediaStorage {
   private static readonly MAX_BYTES = 20 * 1024 * 1024;
 
   constructor(

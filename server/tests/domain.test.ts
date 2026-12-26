@@ -66,7 +66,7 @@ describe('State: шлях статті', () => {
   });
 
   it('не приймає на перевірку порожній матеріал', () => {
-    expect(() => article('draft', []).perform('submit', NOW)).toThrow('Додайте текст');
+    expect(() => article('draft', []).perform('submit', NOW)).toThrow('Додайте до матеріалу текст');
   });
 });
 

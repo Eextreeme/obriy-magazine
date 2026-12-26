@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import type { BlockData } from '../../domain/content/ContentNode.js';
 
+// Стандартні повідомлення zod теж українською.
+z.config(z.locales.uk());
+
 /** Схеми вхідних даних. Невідомі поля zod відкидає, тож до бази вони не потрапляють. */
 
 const text = (max: number, message = 'Заповніть поле') =>
@@ -223,17 +226,22 @@ export const partnerSchema = z.object({
   website: linkUrl,
 });
 
-export const campaignSchema = z.object({
-  partnerId: id,
-  categoryId: id.nullable().default(null),
-  title: text(120, 'Вкажіть заголовок'),
-  text: text(300, 'Додайте текст'),
-  imageUrl: mediaUrl,
-  linkUrl,
-  isActive: z.boolean().default(true),
-  startsAt: date,
-  endsAt: date,
-});
+export const campaignSchema = z
+  .object({
+    partnerId: id,
+    categoryId: id.nullable().default(null),
+    title: text(120, 'Вкажіть заголовок'),
+    text: text(300, 'Додайте текст'),
+    imageUrl: mediaUrl,
+    linkUrl,
+    isActive: z.boolean().default(true),
+    startsAt: date,
+    endsAt: date,
+  })
+  .refine(({ startsAt, endsAt }) => startsAt < endsAt, {
+    path: ['endsAt'],
+    message: 'Кампанія має завершуватися пізніше, ніж починається',
+  });
 
 export const offerSchema = z.object({
   partnerId: id,

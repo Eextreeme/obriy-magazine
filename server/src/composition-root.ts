@@ -34,9 +34,11 @@ import { ArticleService } from './application/services/ArticleService.js';
 import { AuthService } from './application/services/AuthService.js';
 import { CollectionService } from './application/services/CollectionService.js';
 import { CommentService } from './application/services/CommentService.js';
+import { GalleryService } from './application/services/GalleryService.js';
 import { IssueService } from './application/services/IssueService.js';
 import { OfferService } from './application/services/OfferService.js';
 import { PollService } from './application/services/PollService.js';
+import { PreviewService } from './application/services/PreviewService.js';
 import { QuizService } from './application/services/QuizService.js';
 import { SubscriptionFacade } from './application/subscriptions/SubscriptionFacade.js';
 import type { Config } from './config.js';
@@ -134,6 +136,8 @@ export function compose(config: Config, clock: Clock = { now: () => new Date() }
   const articleService = new ArticleService(articles, events, clock);
   const commentService = new CommentService(comments, articles, createModerationChain(), clock);
   const collectionService = new CollectionService(collections, articles, users, clock);
+  const galleries = new GalleryService(articles);
+  const previews = new PreviewService(articles, issues);
   const pollService = new PollService(polls, clock);
   const quizService = new QuizService(quizzes, articles, clock);
   const issueService = new IssueService(
@@ -186,7 +190,7 @@ export function compose(config: Config, clock: Clock = { now: () => new Date() }
     }),
     new ContentController(
       reader, articles, categories, activity, comments, commentService,
-      collectionService, recommendations, ads, offers, clock,
+      collectionService, galleries, recommendations, ads, offers, clock,
     ), // prettier-ignore
     new InteractiveController(issueService, pollService, quizService, plans),
     new ProfileController(
@@ -200,7 +204,7 @@ export function compose(config: Config, clock: Clock = { now: () => new Date() }
     }), // prettier-ignore
   ];
 
-  return { config, database, controllers, tokens, users, hasher, subscriptions, events };
+  return { config, database, controllers, tokens, users, hasher, subscriptions, previews, events };
 }
 
 export type Container = ReturnType<typeof compose>;

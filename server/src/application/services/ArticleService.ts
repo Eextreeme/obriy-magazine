@@ -45,8 +45,9 @@ export class ArticleService {
     const saved = this.articles.save(article);
 
     if (action === 'publish' && isFirstPublication) {
-      const { title, slug, isPremium } = saved.toProps();
-      this.events.publish({ type: 'article.published', articleId: id, title, slug, isPremium });
+      const { title, slug } = saved.toProps();
+      const { isExclusive } = saved;
+      this.events.publish({ type: 'article.published', articleId: id, title, slug, isExclusive });
     }
     return saved;
   }

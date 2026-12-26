@@ -39,3 +39,13 @@ export class PaymentDeclinedError extends DomainError {
     super(message, 402, 'payment_declined');
   }
 }
+
+export class ValidationError extends DomainError {
+  constructor(
+    message: string,
+    /** Шлях до поля, наприклад content.1.text. */
+    readonly field: string,
+  ) {
+    super(message, 422, 'validation_error');
+  }
+}

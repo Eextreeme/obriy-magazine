@@ -25,9 +25,6 @@ import { TableRepository } from '../TableRepository.js';
 import { photo, SEED_ARTICLES } from './articles.js';
 import { SEED_CATEGORIES, SEED_PARTNERS, SEED_PLANS, SEED_POLLS, SEED_QUIZZES } from './interactive.js';
 
-/** Пароль усіх демонстраційних облікових записів. */
-export const DEMO_PASSWORD = 'obriy2026';
-
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const STAFF: { key: string; name: string; email: string; role: Role; bio: string }[] = [
@@ -88,7 +85,7 @@ const PENDING: [article: string, reader: number, text: string, note: string][] =
 ];
 
 /** Наповнює порожню базу. Дати рахуються від сьогодні, тому журнал завжди виглядає живим. */
-export function seed(db: Connection, hasher: PasswordHasher, now = new Date()): void {
+export function seed(db: Connection, hasher: PasswordHasher, password: string, now = new Date()): void {
   const random = createRandom(2026);
   const daysAgo = (days: number): string => new Date(now.getTime() - days * DAY_MS).toISOString();
 
@@ -105,7 +102,7 @@ export function seed(db: Connection, hasher: PasswordHasher, now = new Date()): 
     });
 
     // Користувачі. Один хеш на всіх: scrypt навмисно повільний, а пароль однаковий.
-    const passwordHash = hasher.hash(DEMO_PASSWORD);
+    const passwordHash = hasher.hash(password);
     const addUser = (name: string, email: string, role: Role, joined: number, bio = ''): number =>
       users.insert({
         name, email, role, bio, passwordHash,
@@ -262,7 +259,7 @@ export function seed(db: Connection, hasher: PasswordHasher, now = new Date()): 
         ...outcome,
         categoryId: category ? categoryId.get(category)! : null,
       }));
-      return quizzes.insert(slugify(item.title), { ...item, outcomes }, daysAgo(20 - index * 5)).props.id;
+      return quizzes.insert(slugify(item.title), { ...item, outcomes }, daysAgo(10 + index * 5)).props.id;
     });
 
     // Випуски збирає той самий будівельник, що й в адмін-панелі

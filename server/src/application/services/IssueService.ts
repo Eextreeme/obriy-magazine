@@ -1,6 +1,6 @@
 import type { Issue, IssueItem, IssueProps } from '../../domain/issue/Issue.js';
 import { IssueBuilder, type MonthlyIssueDirector } from '../../domain/issue/IssueBuilder.js';
-import { NotFoundError } from '../../domain/shared/errors.js';
+import { ConflictError, NotFoundError } from '../../domain/shared/errors.js';
 import type { Viewer } from '../../domain/shared/Viewer.js';
 import type { EventBus } from '../events/EventBus.js';
 import type {
@@ -62,22 +62,44 @@ export class IssueService {
     const props = issue.toProps();
     return {
       ...props,
-      sections: props.sections.map(({ title, items }) => ({
-        title,
-        items: items.map((item) => this.load(item, viewer)).filter((item) => item !== null),
-      })),
+      sections: props.sections
+        .map(({ title, items }) => ({
+          title,
+          items: items.map((item) => this.load(item, viewer)).filter((item) => item !== null),
+        }))
+        .filter(({ items }) => items.length > 0),
     };
+  }
+
+  /** Випуск для редагування: розділи містять лише посилання на матеріали. */
+  get(id: number): Issue {
+    const issue = this.issues.findById(id);
+    if (!issue) throw new NotFoundError('Випуск не знайдено');
+    return issue;
   }
 
   /** Редактор збирає випуск вручну. */
   create(draft: IssueDraft): Issue {
+    return this.issues.save(this.assemble(draft));
+  }
+
+  /** Чернетку, зокрема автоматично зібраний «Журнал місяця», можна доопрацювати. */
+  update(id: number, draft: IssueDraft): Issue {
+    const issue = this.get(id);
+    issue.replaceWith(this.assemble(draft));
+    return this.issues.save(issue);
+  }
+
+  private assemble(draft: IssueDraft): Issue {
     const builder = new IssueBuilder()
       .numbered(draft.number)
       .titled(draft.title, draft.period)
       .withCover(draft.coverUrl)
       .withEditorNote(draft.editorNote);
     draft.sections.forEach((section) => builder.addSection(section.title, section.items));
-    return this.issues.save(builder.build(this.clock.now().toISOString()));
+    const issue = builder.build(this.clock.now().toISOString());
+    this.checkMaterials(issue);
+    return issue;
   }
 
   /** Директор збирає «Журнал місяця» з найпопулярнішого за останні 30 днів. */
@@ -101,13 +123,27 @@ export class IssueService {
   }
 
   release(id: number): Issue {
-    const issue = this.issues.findById(id);
-    if (!issue) throw new NotFoundError('Випуск не знайдено');
+    const issue = this.get(id);
+    this.checkMaterials(issue);
     issue.release(this.clock.now().toISOString());
     const saved = this.issues.save(issue);
     const { slug, title, period } = saved.toProps();
     this.events.publish({ type: 'issue.released', issueId: id, slug, title, period });
     return saved;
+  }
+
+  /** Читач не повинен побачити у випуску порожнє місце замість статті чи тесту. */
+  private checkMaterials(issue: Issue): void {
+    const exists: Record<IssueItem['kind'], (id: number) => boolean> = {
+      article: (id) => this.articles.findById(id)?.isPublished ?? false,
+      poll: (id) => this.pollRepository.findById(id) !== null,
+      quiz: (id) => this.quizRepository.findById(id) !== null,
+    };
+    for (const { title, items } of issue.toProps().sections) {
+      if (items.some(({ kind, refId }) => !exists[kind](refId))) {
+        throw new ConflictError(`У розділі «${title}» є матеріал, який не опубліковано або видалено`);
+      }
+    }
   }
 
   private load({ kind, refId }: IssueItem, viewer: Viewer): IssueItemView | null {

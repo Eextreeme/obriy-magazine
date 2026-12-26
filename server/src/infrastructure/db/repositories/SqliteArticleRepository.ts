@@ -37,7 +37,9 @@ const CARD_SELECT = `
          c.id AS category_id, c.slug AS category_slug, c.name AS category_name, c.sky_color, c.land_color,
          (SELECT COUNT(*) FROM article_views v WHERE v.article_id = a.id) AS views,
          (SELECT COUNT(*) FROM article_likes l WHERE l.article_id = a.id) AS likes,
-         (SELECT COUNT(*) FROM comments m WHERE m.article_id = a.id AND m.status = 'approved') AS comments
+         (SELECT COUNT(*) FROM comments m LEFT JOIN comments parent ON parent.id = m.parent_id
+          WHERE m.article_id = a.id AND m.status = 'approved'
+            AND (m.parent_id IS NULL OR parent.status = 'approved')) AS comments
   FROM articles a
   JOIN users u ON u.id = a.author_id
   JOIN categories c ON c.id = a.category_id`;

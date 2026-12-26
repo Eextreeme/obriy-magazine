@@ -256,8 +256,8 @@ CREATE TABLE IF NOT EXISTS partners (
 
 CREATE TABLE IF NOT EXISTS campaigns (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
-  partner_id  INTEGER NOT NULL REFERENCES partners (id) ON DELETE CASCADE,
-  category_id INTEGER REFERENCES categories (id) ON DELETE SET NULL, -- NULL = усі рубрики
+  partner_id  INTEGER NOT NULL REFERENCES partners (id),
+  category_id INTEGER REFERENCES categories (id), -- NULL = усі рубрики
   title       TEXT NOT NULL,
   text        TEXT NOT NULL,
   image_url   TEXT NOT NULL,
@@ -277,7 +277,7 @@ CREATE INDEX IF NOT EXISTS idx_ad_events ON ad_events (campaign_id, kind);
 
 CREATE TABLE IF NOT EXISTS offers (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
-  partner_id   INTEGER NOT NULL REFERENCES partners (id) ON DELETE CASCADE,
+  partner_id   INTEGER NOT NULL REFERENCES partners (id),
   title        TEXT NOT NULL,
   description  TEXT NOT NULL,
   promo_code   TEXT NOT NULL,

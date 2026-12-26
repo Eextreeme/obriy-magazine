@@ -58,14 +58,14 @@ export class SqliteReportQueries implements ReportQueries {
   audience(period: Period): AudienceRow[] {
     return this.db
       .prepare(
-        `WITH days AS (
-           SELECT substr(viewed_at, 1, 10) AS day, COUNT(*) AS views, COUNT(DISTINCT user_id) AS readers
-           FROM article_views WHERE viewed_at BETWEEN @from AND @to GROUP BY day
+        `WITH events AS (
+           SELECT viewed_at AS at, 1 AS view, user_id AS reader, 0 AS comment, 0 AS vote FROM article_views
+           UNION ALL SELECT created_at, 0, NULL, 1, 0 FROM comments WHERE status = 'approved'
+           UNION ALL SELECT created_at, 0, NULL, 0, 1 FROM poll_votes
          )
-         SELECT d.day, d.views, d.readers,
-                (SELECT COUNT(*) FROM comments m WHERE substr(m.created_at, 1, 10) = d.day) AS comments,
-                (SELECT COUNT(*) FROM poll_votes v WHERE substr(v.created_at, 1, 10) = d.day) AS votes
-         FROM days d ORDER BY d.day`,
+         SELECT substr(at, 1, 10) AS day, SUM(view) AS views, COUNT(DISTINCT reader) AS readers,
+                SUM(comment) AS comments, SUM(vote) AS votes
+         FROM events WHERE at BETWEEN @from AND @to GROUP BY day ORDER BY day`,
       )
       .all(period) as AudienceRow[];
   }

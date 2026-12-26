@@ -9,7 +9,7 @@ export interface Period {
 export interface ReportColumn<Row> {
   key: keyof Row & string;
   title: string;
-  kind: 'text' | 'date' | 'number' | 'money' | 'percent';
+  kind: 'text' | 'date' | 'month' | 'number' | 'money' | 'percent';
 }
 
 export interface Report<Row = Record<string, string | number>> {

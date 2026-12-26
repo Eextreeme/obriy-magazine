@@ -1,6 +1,6 @@
 /** Події, про які сервіси повідомляють решту системи через EventBus. */
 export type DomainEvent =
-  | { type: 'article.published'; articleId: number; title: string; slug: string; isPremium: boolean }
+  | { type: 'article.published'; articleId: number; title: string; slug: string; isExclusive: boolean }
   | { type: 'article.read'; articleId: number; userId: number | null }
   | { type: 'issue.released'; issueId: number; slug: string; title: string; period: string }
   | { type: 'offer.published'; offerId: number; title: string; partnerName: string; promoCode: string }

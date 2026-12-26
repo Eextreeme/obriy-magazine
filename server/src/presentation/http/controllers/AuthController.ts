@@ -54,6 +54,7 @@ export class AuthController implements Controller {
         tag: 'Вхід',
         summary: 'Вийти',
         access: 'public',
+        status: 204,
         handler: ({ res }) => {
           res.clearCookie(SESSION_COOKIE);
         },

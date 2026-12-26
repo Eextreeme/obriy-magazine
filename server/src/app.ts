@@ -7,10 +7,13 @@ import type { Container } from './composition-root.js';
 import { NotFoundError } from './domain/shared/errors.js';
 import { handleErrors, identifyViewer } from './presentation/http/middleware.js';
 import { buildOpenApi } from './presentation/http/openapi.js';
+import { servePages } from './presentation/http/pages.js';
 import { register } from './presentation/http/route.js';
 
-export function createApp({ config, controllers, tokens, users, subscriptions }: Container): Express {
+export function createApp(container: Container): Express {
+  const { config, controllers, tokens, users, subscriptions, previews } = container;
   const app = express();
+  if (config.trustProxy) app.set('trust proxy', 1); // справжня адреса читача за nginx чи Caddy
   app.disable('x-powered-by');
   app.use(
     helmet({
@@ -46,13 +49,13 @@ export function createApp({ config, controllers, tokens, users, subscriptions }:
       );
   });
   app.use('/docs', express.static(swaggerUi.absolutePath()));
-  app.use('/media', express.static(config.mediaDir, { maxAge: '7d' }));
-  app.use('/uploads', express.static(config.uploadsDir, { maxAge: '7d' }));
+  app.use('/media', express.static(config.mediaDir, { maxAge: '7d', fallthrough: false }));
+  app.use('/uploads', express.static(config.uploadsDir, { maxAge: '7d', fallthrough: false }));
 
   // Зібраний інтерфейс; під час розробки його роздає Vite.
   if (existsSync(config.clientDir)) {
     app.use(express.static(config.clientDir));
-    app.get('/{*path}', (_req, res) => res.sendFile('index.html', { root: config.clientDir }));
+    app.get('/{*path}', servePages(config.clientDir, config.siteUrl, previews));
   }
 
   app.use(handleErrors);
