@@ -175,7 +175,7 @@ function ArticleEditor({ article, categories }: { article?: EditableArticle; cat
           </button>
         ))}
         {article && (
-          <Link className="button button--ghost" to={`/article/${article.slug}`}>
+          <Link className="button button--ghost" to={`/article/${article.slug}`} target="_blank">
             Переглянути
           </Link>
         )}

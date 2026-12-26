@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import { useRef } from 'react';
 import { useToast } from '../components/Toast';
 import { api, ApiError } from './client';
 import type { Category, CurrentUser } from './types';
@@ -28,15 +29,25 @@ interface ActionOptions<Result, Input> {
   onSuccess?: (result: Result, input: Input) => void;
 }
 
-/** Зміна даних: показує помилку або підтвердження й оновлює пов'язані запити. */
+/**
+ * Зміна даних: показує помилку або підтвердження й оновлює пов'язані запити.
+ * Повторне натискання з тими самими даними ігнорується, доки перша дія не завершиться.
+ */
 export function useAction<Input = void, Result = void>(
   run: (input: Input) => Promise<Result>,
   { refresh = [], success, onSuccess }: ActionOptions<Result, Input> = {},
 ) {
   const queryClient = useQueryClient();
   const toast = useToast();
-  return useMutation<Result, ApiError, Input>({
-    mutationFn: run,
+  const inFlight = useRef(new Set<string>());
+  const mutation = useMutation<Result, ApiError, Input>({
+    mutationFn: async (input) => {
+      try {
+        return await run(input);
+      } finally {
+        inFlight.current.delete(keyOf(input));
+      }
+    },
     onSuccess: async (result, input) => {
       onSuccess?.(result, input);
       if (success) toast(success);
@@ -44,4 +55,14 @@ export function useAction<Input = void, Result = void>(
     },
     onError: (error) => toast(error.message, 'error'),
   });
+  const mutate = (input: Input): void => {
+    if (inFlight.current.has(keyOf(input))) return;
+    inFlight.current.add(keyOf(input));
+    mutation.mutate(input);
+  };
+  return { mutate, isPending: mutation.isPending, isError: mutation.isError, error: mutation.error };
+}
+
+function keyOf(input: unknown): string {
+  return JSON.stringify(input) ?? '';
 }

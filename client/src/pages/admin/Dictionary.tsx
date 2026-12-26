@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { api } from '../../api/client';
 import { useAction, useApi, useCategories } from '../../api/hooks';
 import type { Category, Offer, Plan } from '../../api/types';
-import { Field, Loading, Modal, Toggle } from '../../components/ui';
+import { Failure, Field, Loading, Modal, Toggle } from '../../components/ui';
 import { formatFullDate, formatMoney, plural, toDateInput } from '../../format';
 import { MediaPicker } from './MediaPicker';
 
@@ -34,7 +34,7 @@ interface DictionaryProps {
 }
 
 function Dictionary({ title, path, addLabel, fields, columns, refresh, extraAction }: DictionaryProps) {
-  const { data: rows, isPending } = useApi<Row[]>(path);
+  const { data: rows, isPending, isError, error } = useApi<Row[]>(path);
   const [editing, setEditing] = useState<Row | 'new' | null>(null);
   const keys = [path.split('/').filter(Boolean), ...refresh];
   const remove = useAction((id: number) => api.delete(`${path}/${id}`), {
@@ -42,7 +42,8 @@ function Dictionary({ title, path, addLabel, fields, columns, refresh, extraActi
     success: 'Запис видалено',
   });
 
-  if (isPending || !rows) return <Loading />;
+  if (isPending) return <Loading />;
+  if (isError) return <Failure error={error} />;
   return (
     <>
       <div className="toolbar">

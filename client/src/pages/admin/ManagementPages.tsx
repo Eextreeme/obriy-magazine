@@ -4,8 +4,15 @@ import { Link } from 'react-router';
 import { api } from '../../api/client';
 import { useAction, useApi, useMe } from '../../api/hooks';
 import type { Comment, Email, Report, UserRow, ValueKind } from '../../api/types';
-import { Empty, Loading } from '../../components/ui';
-import { formatDate, formatFullDate, formatMoney, formatNumber, toDateInput } from '../../format';
+import { Empty, Failure, Loading } from '../../components/ui';
+import {
+  formatDate,
+  formatFullDate,
+  formatMoney,
+  formatMonth,
+  formatNumber,
+  toDateInput,
+} from '../../format';
 import { ReportChart } from './ReportChart';
 
 const COMMENT_STATUS = { pending: 'чекають перевірки', approved: 'схвалені', rejected: 'відхилені' };
@@ -79,7 +86,7 @@ const ROLES: Record<UserRow['role'], string> = {
 
 export function UsersAdmin() {
   const { user: me } = useMe();
-  const { data: users, isPending } = useApi<UserRow[]>('/admin/users');
+  const { data: users, isPending, isError, error } = useApi<UserRow[]>('/admin/users');
   const change = useAction(
     ({ id, role }: { id: number; role: string }) => api.patch(`/admin/users/${id}`, { role }),
     {
@@ -87,7 +94,8 @@ export function UsersAdmin() {
       success: 'Роль змінено',
     },
   );
-  if (isPending || !users) return <Loading />;
+  if (isPending) return <Loading />;
+  if (isError) return <Failure error={error} />;
   return (
     <>
       <h1>Користувачі</h1>
@@ -131,8 +139,9 @@ export function UsersAdmin() {
 }
 
 export function EmailsAdmin() {
-  const { data: emails, isPending } = useApi<Email[]>('/admin/emails');
-  if (isPending || !emails) return <Loading />;
+  const { data: emails, isPending, isError, error } = useApi<Email[]>('/admin/emails');
+  if (isPending) return <Loading />;
+  if (isError) return <Failure error={error} />;
   return (
     <>
       <h1>Вихідна пошта</h1>
@@ -164,10 +173,11 @@ export function formatValue(value: string | number, kind: ValueKind): string {
   if (kind === 'percent') return `${formatNumber(Number(value))}%`;
   if (kind === 'number') return formatNumber(Number(value));
   if (kind === 'date') return formatDate(String(value));
+  if (kind === 'month') return formatMonth(String(value));
   return String(value);
 }
 
-const isText = (kind: ValueKind): boolean => kind === 'text' || kind === 'date';
+const isText = (kind: ValueKind): boolean => ['text', 'date', 'month'].includes(kind);
 
 export function ReportsAdmin() {
   const today = new Date();

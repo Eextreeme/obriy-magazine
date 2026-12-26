@@ -288,7 +288,7 @@ export interface Email {
   createdAt: string;
 }
 
-export type ValueKind = 'text' | 'date' | 'number' | 'money' | 'percent';
+export type ValueKind = 'text' | 'date' | 'month' | 'number' | 'money' | 'percent';
 
 export interface Report {
   code: string;
@@ -297,4 +297,14 @@ export interface Report {
   rows: Record<string, string | number>[];
   summary: { label: string; value: number; kind: ValueKind }[];
   chart: { label: string; value: string };
+}
+
+export interface EditableIssue {
+  id: number;
+  number: number;
+  title: string;
+  period: string;
+  coverUrl: string;
+  editorNote: string;
+  sections: { title: string; items: { kind: 'article' | 'poll' | 'quiz'; refId: number }[] }[];
 }

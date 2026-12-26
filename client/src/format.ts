@@ -20,6 +20,12 @@ export function formatFullDate(iso: string): string {
   return longDateYear.format(new Date(iso));
 }
 
+/** «2026-12» → «грудень 2026» */
+export function formatMonth(value: string): string {
+  const month = new Date(`${value}-01T12:00:00`).toLocaleDateString('uk-UA', { month: 'long' });
+  return `${month} ${value.slice(0, 4)}`;
+}
+
 export function formatNumber(value: number): string {
   return integer.format(value);
 }

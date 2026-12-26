@@ -18,6 +18,7 @@ export default function AdminApp() {
         <Route path="articles/:id" element={<ArticleEditorPage />} />
         <Route path="issues" element={<IssuesAdmin />} />
         <Route path="issues/new" element={<IssueEditorPage />} />
+        <Route path="issues/:id" element={<IssueEditorPage />} />
         <Route path="interactive" element={<InteractiveAdmin />} />
         <Route path="polls/new" element={<PollEditorPage />} />
         <Route path="quizzes/new" element={<QuizEditorPage />} />

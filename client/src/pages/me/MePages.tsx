@@ -16,7 +16,7 @@ import type {
 import { ArticleCard } from '../../components/ArticleCard';
 import type { Inbox } from '../../components/NotificationBell';
 import { useToast } from '../../components/Toast';
-import { Empty, Failure, Field, HorizonBanner, Loading, Toggle } from '../../components/ui';
+import { Empty, Failure, Field, HorizonBanner, Loading, Modal, Toggle } from '../../components/ui';
 import { formatDate, formatFullDate, formatMoney, plural } from '../../format';
 import { useTitle } from '../../useTitle';
 import { InterestPicker } from '../AuthPages';
@@ -215,9 +215,12 @@ export function CollectionTab() {
     { refresh },
   );
   const remove = useAction(() => api.delete(`/me/collections/${id}`), {
+    refresh,
     success: 'Підбірку видалено',
     onSuccess: () => navigate('/me/collections'),
   });
+
+  const [isRenaming, setIsRenaming] = useState(false);
 
   if (isPending) return <Loading />;
   if (isError) return <Failure error={error} />;
@@ -241,6 +244,9 @@ export function CollectionTab() {
             Скопіювати посилання
           </button>
         )}
+        <button type="button" className="button button--ghost" onClick={() => setIsRenaming(true)}>
+          Перейменувати
+        </button>
         <button
           type="button"
           className="button button--ghost"
@@ -249,6 +255,16 @@ export function CollectionTab() {
           Видалити підбірку
         </button>
       </div>
+      {isRenaming && (
+        <RenameDialog
+          title={collection.title}
+          onSave={(title) => {
+            update.mutate({ title });
+            setIsRenaming(false);
+          }}
+          onClose={() => setIsRenaming(false)}
+        />
+      )}
       {collection.articles.length === 0 && (
         <Empty title="У підбірці поки порожньо">
           <p>Відкрийте статтю й натисніть «У підбірку».</p>
@@ -265,6 +281,39 @@ export function CollectionTab() {
         ))}
       </div>
     </>
+  );
+}
+
+function RenameDialog({
+  title,
+  onSave,
+  onClose,
+}: {
+  title: string;
+  onSave: (title: string) => void;
+  onClose: () => void;
+}) {
+  const [value, setValue] = useState(title);
+  return (
+    <Modal title="Назва підбірки" onClose={onClose}>
+      <form
+        className="inline-form"
+        onSubmit={(event: FormEvent) => {
+          event.preventDefault();
+          onSave(value);
+        }}
+      >
+        <input
+          aria-label="Назва підбірки"
+          maxLength={120}
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+        />
+        <button className="button" disabled={!value.trim()}>
+          Зберегти
+        </button>
+      </form>
+    </Modal>
   );
 }
 

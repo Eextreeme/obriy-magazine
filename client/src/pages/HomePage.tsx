@@ -24,7 +24,7 @@ export function HomePage() {
 
   const issue = issues?.[0];
   const poll = polls?.find((item) => item.isOpen);
-  const quiz = quizzes?.at(-1);
+  const quiz = quizzes?.[0];
   const [main, second, third, ...rest] = latest.data.items;
 
   return (

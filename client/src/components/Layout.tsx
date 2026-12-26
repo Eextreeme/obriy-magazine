@@ -36,9 +36,9 @@ export function Layout() {
 function Header() {
   const { user, isPending } = useMe();
   const categories = useCategories();
-  const { pathname } = useLocation();
+  const { key } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => setMenuOpen(false), [key]);
 
   return (
     <header className={menuOpen ? 'header is-open' : 'header'}>

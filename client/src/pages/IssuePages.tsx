@@ -98,6 +98,7 @@ function IssueReader({ issue }: { issue: IssueView }) {
       aria-roledescription="випуск журналу"
       onTouchStart={(event) => setTouchStart(event.touches[0]!.clientX)}
       onTouchEnd={(event) => {
+        if (event.target instanceof HTMLInputElement) return; // повзунок гортає сам
         const distance = event.changedTouches[0]!.clientX - touchStart;
         if (Math.abs(distance) > 60) go(page + (distance < 0 ? 1 : -1));
       }}

@@ -4,8 +4,9 @@ import { api } from '../../api/client';
 import { useAction, useApi, useCategories } from '../../api/hooks';
 import type { Poll, Quiz } from '../../api/types';
 import { Field, Loading, Toggle } from '../../components/ui';
-import { plural } from '../../format';
+import { plural, toDateInput } from '../../format';
 import { MediaPicker } from './MediaPicker';
+import { RemoveButton } from './RemoveButton';
 
 export function InteractiveAdmin() {
   const { data: polls } = useApi<Poll[]>('/polls');
@@ -118,10 +119,16 @@ export function PollEditorPage() {
   const navigate = useNavigate();
   const [question, setQuestion] = useState('');
   const [isMultiple, setIsMultiple] = useState(false);
+  const [lastDay, setLastDay] = useState('');
   const [options, setOptions] = useState(['', '']);
   const save = useAction(
     () =>
-      api.post('/admin/polls', { question, isMultiple, options: options.filter((option) => option.trim()) }),
+      api.post('/admin/polls', {
+        question,
+        isMultiple,
+        options: options.filter((option) => option.trim()),
+        closesAt: lastDay ? new Date(`${lastDay}T23:59:59`).toISOString() : null,
+      }),
     {
       refresh: [['polls']],
       success: 'Опитування опубліковано',
@@ -163,6 +170,14 @@ export function PollEditorPage() {
         </button>
       )}
       <Toggle label="Можна обрати кілька варіантів" checked={isMultiple} onChange={setIsMultiple} />
+      <Field label="Останній день голосування" hint="Залиште порожнім, щоб завершити вручну">
+        <input
+          type="date"
+          min={toDateInput(new Date())}
+          value={lastDay}
+          onChange={(event) => setLastDay(event.target.value)}
+        />
+      </Field>
       <button className="button" disabled={save.isPending}>
         Опублікувати опитування
       </button>
@@ -215,6 +230,29 @@ export function QuizEditorPage() {
     success: 'Тест опубліковано',
     onSuccess: () => navigate('/admin/interactive'),
   });
+  const addOutcome = () => {
+    const free = OUTCOME_CODES.findIndex((code) => !outcomes.some((outcome) => outcome.code === code));
+    setOutcomes([...outcomes, newOutcome(free)]);
+  };
+  /** Відповіді, що вели до видаленого результату, переходять до першого з решти. */
+  const removeOutcome = (code: string) => {
+    const rest = outcomes.filter((outcome) => outcome.code !== code);
+    setOutcomes(rest);
+    setQuestions(
+      questions.map((question) => ({
+        ...question,
+        answers: question.answers.map((answer) =>
+          answer.outcomeCode === code ? { ...answer, outcomeCode: rest[0]!.code } : answer,
+        ),
+      })),
+    );
+  };
+  const removeAnswer = (question: number, answer: number) =>
+    setQuestions(
+      questions.map((item, i) =>
+        i === question ? { ...item, answers: item.answers.filter((_, j) => j !== answer) } : item,
+      ),
+    );
   const changeOutcome = (index: number, part: Partial<OutcomeDraft>) =>
     setOutcomes(outcomes.map((item, i) => (i === index ? { ...item, ...part } : item)));
   const changeAnswer = (question: number, answer: number, part: Partial<AnswerDraft>) =>
@@ -269,6 +307,12 @@ export function QuizEditorPage() {
       {outcomes.map((outcome, index) => (
         <fieldset key={outcome.code} className="block">
           <legend>Результат {index + 1}</legend>
+          {outcomes.length > 2 && (
+            <RemoveButton
+              label={`Прибрати результат ${index + 1}`}
+              onClick={() => removeOutcome(outcome.code)}
+            />
+          )}
           <input
             required
             placeholder="Назва"
@@ -308,11 +352,7 @@ export function QuizEditorPage() {
         </fieldset>
       ))}
       {outcomes.length < OUTCOME_CODES.length && (
-        <button
-          type="button"
-          className="link-button"
-          onClick={() => setOutcomes([...outcomes, newOutcome(outcomes.length)])}
-        >
+        <button type="button" className="link-button" onClick={addOutcome}>
           Додати результат
         </button>
       )}
@@ -321,6 +361,12 @@ export function QuizEditorPage() {
       {questions.map((question, questionIndex) => (
         <fieldset key={questionIndex} className="block">
           <legend>Запитання {questionIndex + 1}</legend>
+          {questions.length > 1 && (
+            <RemoveButton
+              label={`Прибрати запитання ${questionIndex + 1}`}
+              onClick={() => setQuestions(questions.filter((_, i) => i !== questionIndex))}
+            />
+          )}
           <input
             required
             placeholder="Текст запитання"
@@ -362,6 +408,12 @@ export function QuizEditorPage() {
                   onChange={(correct) =>
                     changeAnswer(questionIndex, answerIndex, { points: correct ? 1 : 0 })
                   }
+                />
+              )}
+              {question.answers.length > 2 && (
+                <RemoveButton
+                  label={`Прибрати відповідь ${answerIndex + 1}`}
+                  onClick={() => removeAnswer(questionIndex, answerIndex)}
                 />
               )}
             </div>

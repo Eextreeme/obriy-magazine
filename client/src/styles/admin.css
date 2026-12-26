@@ -209,6 +209,10 @@
   margin-top: 20px;
 }
 
+.editor > .button + .button {
+  margin-left: 12px;
+}
+
 .editor__columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
@@ -355,9 +359,17 @@
 
 .answer-row {
   display: grid;
-  grid-template-columns: 1fr 200px;
+  grid-template-columns: 1fr 200px 44px;
   align-items: center;
   gap: 12px;
+}
+
+.block > .remove-button {
+  position: absolute;
+  top: -26px;
+  right: 8px;
+  height: 28px;
+  background: var(--paper);
 }
 
 .moderation li {

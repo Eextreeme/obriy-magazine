@@ -1,12 +1,13 @@
 import { Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { api } from '../../api/client';
 import { useAction, useApi, useMe } from '../../api/hooks';
-import type { AdminArticleRow, IssueCard, Poll, Quiz } from '../../api/types';
-import { Field, Loading } from '../../components/ui';
+import type { AdminArticleRow, EditableIssue, IssueCard, Poll, Quiz } from '../../api/types';
+import { Failure, Field, Loading } from '../../components/ui';
 import { formatDate } from '../../format';
 import { MediaPicker } from './MediaPicker';
+import { RemoveButton } from './RemoveButton';
 
 interface IssueList {
   items: IssueCard[];
@@ -76,13 +77,18 @@ export function IssuesAdmin() {
               </td>
               <td className="table__actions">
                 {issue.status === 'draft' && (
-                  <button
-                    type="button"
-                    className="button button--sun button--small"
-                    onClick={() => release.mutate(issue.id)}
-                  >
-                    Випустити
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="button button--sun button--small"
+                      onClick={() => release.mutate(issue.id)}
+                    >
+                      Випустити
+                    </button>
+                    <Link className="link-button" to={`/admin/issues/${issue.id}`}>
+                      Змінити
+                    </Link>
+                  </>
                 )}
                 {user?.role === 'admin' && (
                   <button
@@ -111,28 +117,38 @@ interface SectionDraft {
 }
 
 export function IssueEditorPage() {
+  const { id } = useParams();
+  const isNew = id === undefined;
   const { data: issues } = useApi<IssueList>('/admin/issues');
-  if (!issues) return <Loading />;
-  return <IssueEditor nextNumber={issues.nextNumber} />;
+  const { data: issue, isError, error } = useApi<EditableIssue>(`/admin/issues/${id}`, { enabled: !isNew });
+
+  if (isError) return <Failure error={error} />;
+  if (!issues || (!isNew && !issue)) return <Loading />;
+  return <IssueEditor key={id} issue={issue} nextNumber={issues.nextNumber} />;
 }
 
-function IssueEditor({ nextNumber }: { nextNumber: number }) {
+function IssueEditor({ issue, nextNumber }: { issue?: EditableIssue; nextNumber: number }) {
   const navigate = useNavigate();
   const { data: articles = [] } = useApi<AdminArticleRow[]>('/admin/articles');
   const { data: polls = [] } = useApi<Poll[]>('/polls');
   const { data: quizzes = [] } = useApi<Quiz[]>('/quizzes');
   const [form, setForm] = useState({
-    number: nextNumber,
-    title: '',
-    period: '',
-    coverUrl: '',
-    editorNote: '',
+    number: issue?.number ?? nextNumber,
+    title: issue?.title ?? '',
+    period: issue?.period ?? '',
+    coverUrl: issue?.coverUrl ?? '',
+    editorNote: issue?.editorNote ?? '',
   });
-  const [sections, setSections] = useState<SectionDraft[]>([{ title: 'Тема номера', items: [] }]);
+  const [sections, setSections] = useState<SectionDraft[]>(
+    issue?.sections.map(({ title, items }) => ({
+      title,
+      items: items.map(({ kind, refId }) => `${kind}:${refId}`),
+    })) ?? [{ title: 'Тема номера', items: [] }],
+  );
 
   const save = useAction(
-    () =>
-      api.post('/admin/issues', {
+    () => {
+      const draft = {
         ...form,
         sections: sections.map(({ title, items }) => ({
           title,
@@ -141,10 +157,12 @@ function IssueEditor({ nextNumber }: { nextNumber: number }) {
             return { kind, refId: Number(refId) };
           }),
         })),
-      }),
+      };
+      return issue ? api.put(`/admin/issues/${issue.id}`, draft) : api.post('/admin/issues', draft);
+    },
     {
-      refresh: [['admin', 'issues']],
-      success: 'Чернетку випуску створено',
+      refresh: [['admin', 'issues'], ['issues']],
+      success: 'Чернетку випуску збережено',
       onSuccess: () => navigate('/admin/issues'),
     },
   );
@@ -175,7 +193,7 @@ function IssueEditor({ nextNumber }: { nextNumber: number }) {
         save.mutate();
       }}
     >
-      <h1>Новий випуск</h1>
+      <h1>{issue ? 'Зміна випуску' : 'Новий випуск'}</h1>
       <div className="editor__columns">
         <div>
           <div className="field-row">
@@ -217,6 +235,12 @@ function IssueEditor({ nextNumber }: { nextNumber: number }) {
           {sections.map((section, index) => (
             <fieldset key={index} className="block">
               <legend>Розділ {index + 1}</legend>
+              {sections.length > 1 && (
+                <RemoveButton
+                  label={`Прибрати розділ ${index + 1}`}
+                  onClick={() => setSections(sections.filter((_, i) => i !== index))}
+                />
+              )}
               <input
                 required
                 aria-label="Назва розділу"
@@ -273,7 +297,7 @@ function IssueEditor({ nextNumber }: { nextNumber: number }) {
         </div>
       </div>
       <button className="button" disabled={save.isPending}>
-        Створити чернетку випуску
+        Зберегти чернетку
       </button>
     </form>
   );

@@ -105,7 +105,7 @@ function Checkout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
           </label>
         ))}
       </fieldset>
-      {pay.isError && (
+      {pay.error && (
         <p className="form-error" role="alert">
           {pay.error.message}
         </p>
