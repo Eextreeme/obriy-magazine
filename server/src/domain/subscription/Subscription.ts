@@ -8,6 +8,7 @@ export interface SubscriptionProps {
   status: SubscriptionStatus;
   startedAt: string;
   expiresAt: string;
+  isReminded: boolean;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -29,6 +30,7 @@ export class Subscription {
       status: 'active',
       startedAt: now.toISOString(),
       expiresAt: new Date(startsFrom.getTime() + plan.periodDays * DAY_MS).toISOString(),
+      isReminded: false,
     });
   }
 
@@ -54,6 +56,15 @@ export class Subscription {
 
   isValidAt(now: Date): boolean {
     return this.state.grantsAccess && new Date(this.props.expiresAt) > now;
+  }
+
+  /** Чи час нагадати про завершення. Нагадування надсилається один раз. */
+  needsReminder(): boolean {
+    return this.state.grantsAccess && !this.props.isReminded;
+  }
+
+  markReminded(): void {
+    this.props.isReminded = true;
   }
 
   cancel(): void {
