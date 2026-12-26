@@ -1,0 +1,25 @@
+@startuml 08-facade
+!include ../theme.iuml
+class SubscriptionFacade $FACADE {
+  + subscribe(userId, planCode, methodToken): Promise<SubscriptionOverview>
+  + cancel(userId): SubscriptionOverview
+  + resume(userId): SubscriptionOverview
+  + overview(userId): SubscriptionOverview
+  + hasAccess(userId): boolean
+  + checkExpirations(): void
+}
+interface PlanRepository
+interface SubscriptionRepository
+interface PaymentRepository
+class EventBus $OBSERVER
+interface PaymentGateway $ADAPTER {
+  + charge(request: PaymentRequest): Promise<PaymentResult>
+}
+SubscriptionFacade --> PlanRepository
+SubscriptionFacade --> SubscriptionRepository
+SubscriptionFacade --> PaymentRepository
+SubscriptionFacade --> EventBus
+SubscriptionFacade --> PaymentGateway
+class ProfileController
+ProfileController --> SubscriptionFacade
+@enduml

@@ -1,0 +1,45 @@
+@startuml 10-state
+!include ../theme.iuml
+class Article $STATE {
+  - state: ArticleState
+  + perform(action, now): void
+  + changeState(state): void
+}
+abstract class ArticleState $STATE {
+  + {abstract} actions: ArticleAction[]
+  + submit(article): void
+  + publish(article, now): void
+  + reject(article): void
+  + archive(article): void
+  + restore(article): void
+}
+class DraftState $STATE
+class ReviewState $STATE
+class PublishedState $STATE
+class ArchivedState $STATE
+Article *--> ArticleState
+ArticleState <|-- DraftState
+ArticleState <|-- ReviewState
+ArticleState <|-- PublishedState
+ArticleState <|-- ArchivedState
+
+class Subscription $STATE {
+  + isValidAt(now): boolean
+  + cancel(): void
+  + resume(): void
+  + expire(): void
+}
+abstract class SubscriptionState $STATE {
+  + {abstract} grantsAccess: boolean
+  + cancel(subscription): void
+  + resume(subscription): void
+  + expire(subscription): void
+}
+class ActiveState $STATE
+class CancelledState $STATE
+class ExpiredState $STATE
+Subscription *--> SubscriptionState
+SubscriptionState <|-- ActiveState
+SubscriptionState <|-- CancelledState
+SubscriptionState <|-- ExpiredState
+@enduml

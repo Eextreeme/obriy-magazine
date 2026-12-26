@@ -1,0 +1,25 @@
+@startuml 12-chain-of-responsibility
+!include ../theme.iuml
+abstract class ModerationHandler $CHAIN {
+  - next: ModerationHandler | null
+  + setNext(handler): ModerationHandler
+  + handle(candidate): ModerationVerdict
+  # {abstract} check(candidate): ModerationVerdict | null
+}
+class StaffHandler $CHAIN
+class FloodHandler $CHAIN
+class ForbiddenWordsHandler $CHAIN
+class LinkHandler $CHAIN
+class ShoutingHandler $CHAIN
+ModerationHandler o--> ModerationHandler : next
+ModerationHandler <|-- StaffHandler
+ModerationHandler <|-- FloodHandler
+ModerationHandler <|-- ForbiddenWordsHandler
+ModerationHandler <|-- LinkHandler
+ModerationHandler <|-- ShoutingHandler
+class CommentService {
+  - moderation: ModerationHandler
+  + add(articleId, viewer, body, parentId): Comment
+}
+CommentService --> ModerationHandler
+@enduml

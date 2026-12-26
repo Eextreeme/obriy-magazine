@@ -25,14 +25,17 @@ export function loadConfig(): Config {
   }
 
   const port = Number(env.PORT ?? 4000);
+  const clientDir = fileURLToPath(new URL('../../client/dist', import.meta.url));
+  // Поки інтерфейс не зібрано, сторінки сайту роздає Vite на порту 5173.
+  const sitePort = existsSync(clientDir) ? port : 5173;
   return {
     port,
-    siteUrl: env.SITE_URL ?? `http://localhost:${port}`,
+    siteUrl: env.SITE_URL ?? `http://localhost:${sitePort}`,
     databasePath: env.DATABASE_PATH ?? `${serverRoot}data/obriy.db`,
     jwtSecret: env.JWT_SECRET ?? 'local-development-secret',
     isProduction,
     mediaDir: `${serverRoot}media`,
     uploadsDir: `${serverRoot}uploads`,
-    clientDir: fileURLToPath(new URL('../../client/dist', import.meta.url)),
+    clientDir,
   };
 }

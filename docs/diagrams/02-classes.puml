@@ -1,0 +1,294 @@
+@startuml 02-classes
+!include theme.iuml
+hide members
+hide circle
+skinparam classFontSize 15
+skinparam classFontStyle bold
+skinparam packageFontSize 16
+skinparam nodesep 22
+skinparam ranksep 44
+title Діаграма класів журналу «Обрій». Кольором позначено патерни GoF
+
+' ───────────── Читання статті ─────────────
+package "Читання статті" {
+  interface ArticleReader $READING
+  class PublishedArticleReader $READING
+  class PremiumAccessProxy $PROXY
+  abstract class ArticleReaderDecorator $DECORATOR
+  class AdsDecorator $DECORATOR
+  class RelatedArticlesDecorator $DECORATOR
+  class EngagementDecorator $DECORATOR
+  class ReadTrackingDecorator $DECORATOR
+  class AdService
+}
+ArticleReader <|.. PublishedArticleReader
+ArticleReader <|.. PremiumAccessProxy
+ArticleReader <|.. ArticleReaderDecorator
+PremiumAccessProxy o--> ArticleReader
+ArticleReaderDecorator o--> ArticleReader
+ArticleReaderDecorator <|-- AdsDecorator
+ArticleReaderDecorator <|-- RelatedArticlesDecorator
+ArticleReaderDecorator <|-- EngagementDecorator
+ArticleReaderDecorator <|-- ReadTrackingDecorator
+AdsDecorator --> AdService
+
+' ───────────── Вміст ─────────────
+package "Вміст статті" {
+  abstract class ContentNode $COMPOSITE
+  abstract class ContentGroup $COMPOSITE
+  class TextBlock $COMPOSITE
+  class QuoteBlock $COMPOSITE
+  class ImageBlock $COMPOSITE
+  class VideoBlock $COMPOSITE
+  class GalleryBlock $COMPOSITE
+  class ExclusiveSection $COMPOSITE
+  class ArticleBody $COMPOSITE
+}
+ContentNode <|-- TextBlock
+ContentNode <|-- QuoteBlock
+ContentNode <|-- ImageBlock
+ContentNode <|-- VideoBlock
+ContentNode <|-- ContentGroup
+ContentGroup *--> ContentNode
+ContentGroup <|-- GalleryBlock
+ContentGroup <|-- ExclusiveSection
+ArticleBody *--> ContentNode
+PremiumAccessProxy ..> ArticleBody
+
+' ───────────── Стаття ─────────────
+package "Редакційний процес" {
+  class Article $STATE
+  abstract class ArticleState $STATE
+  class DraftState $STATE
+  class ReviewState $STATE
+  class PublishedState $STATE
+  class ArchivedState $STATE
+  class ArticleService
+}
+Article *--> ArticleState
+ArticleState <|-- DraftState
+ArticleState <|-- ReviewState
+ArticleState <|-- PublishedState
+ArticleState <|-- ArchivedState
+Article ..> ArticleBody
+ArticleService --> Article
+
+' ───────────── Випуски ─────────────
+package "Випуски" {
+  class IssueService
+  class MonthlyIssueDirector $BUILDER
+  class IssueBuilder $BUILDER
+  class Issue $BUILDER
+}
+IssueService --> MonthlyIssueDirector
+IssueService ..> IssueBuilder
+MonthlyIssueDirector ..> IssueBuilder
+IssueBuilder ..> Issue : <<create>>
+
+' ───────────── Події ─────────────
+package "Події" {
+  class EventBus $OBSERVER
+  interface EventObserver $OBSERVER
+  class NotificationObserver $OBSERVER
+  class ReadingStatsObserver $OBSERVER
+}
+EventBus o--> EventObserver
+EventObserver <|.. NotificationObserver
+EventObserver <|.. ReadingStatsObserver
+ArticleService --> EventBus
+IssueService --> EventBus
+ReadTrackingDecorator --> EventBus
+
+' ───────────── Сповіщення ─────────────
+package "Сповіщення" {
+  abstract class NotificationCreator $FACTORY
+  class IssueNotificationCreator $FACTORY
+  class ExclusiveNotificationCreator $FACTORY
+  class OfferNotificationCreator $FACTORY
+  class SubscriptionNotificationCreator $FACTORY
+  interface Notification $FACTORY
+  class IssueNotification $FACTORY
+  class ExclusiveNotification $FACTORY
+  class OfferNotification $FACTORY
+  class SubscriptionNotification $FACTORY
+  interface NotificationChannel
+  class InAppChannel
+  class EmailChannel
+}
+NotificationObserver o--> NotificationCreator
+NotificationObserver o--> NotificationChannel
+NotificationCreator <|-- IssueNotificationCreator
+NotificationCreator <|-- ExclusiveNotificationCreator
+NotificationCreator <|-- OfferNotificationCreator
+NotificationCreator <|-- SubscriptionNotificationCreator
+IssueNotificationCreator ..> IssueNotification
+ExclusiveNotificationCreator ..> ExclusiveNotification
+OfferNotificationCreator ..> OfferNotification
+SubscriptionNotificationCreator ..> SubscriptionNotification
+Notification <|.up. IssueNotification
+Notification <|.up. ExclusiveNotification
+Notification <|.up. OfferNotification
+Notification <|.up. SubscriptionNotification
+NotificationChannel <|.. InAppChannel
+NotificationChannel <|.. EmailChannel
+
+' ───────────── Підписка ─────────────
+package "Підписка й оплата" {
+  class SubscriptionFacade $FACADE
+  class Subscription $STATE
+  abstract class SubscriptionState $STATE
+  class ActiveState $STATE
+  class CancelledState $STATE
+  class ExpiredState $STATE
+  interface PaymentGateway $ADAPTER
+  class SandboxPaymentAdapter $ADAPTER
+  class SandboxBankApi $ADAPTER
+}
+SubscriptionFacade --> Subscription
+SubscriptionFacade --> PaymentGateway
+SubscriptionFacade --> EventBus
+Subscription *--> SubscriptionState
+SubscriptionState <|-- ActiveState
+SubscriptionState <|-- CancelledState
+SubscriptionState <|-- ExpiredState
+PaymentGateway <|.. SandboxPaymentAdapter
+SandboxPaymentAdapter --> SandboxBankApi
+
+' ───────────── Рекомендації ─────────────
+package "Рекомендації" {
+  class RecommendationService $STRATEGY
+  interface RecommendationStrategy $STRATEGY
+  class InterestStrategy $STRATEGY
+  class HistoryStrategy $STRATEGY
+  class QuizResultStrategy $STRATEGY
+  class PopularityStrategy $STRATEGY
+}
+RecommendationService o--> RecommendationStrategy
+RecommendationStrategy <|.. InterestStrategy
+RecommendationStrategy <|.. HistoryStrategy
+RecommendationStrategy <|.. QuizResultStrategy
+RecommendationStrategy <|.. PopularityStrategy
+
+' ───────────── Інтерактив ─────────────
+package "Опитування й тести" {
+  class PollService
+  class Poll
+  class QuizService
+  class Quiz $STRATEGY
+  interface QuizScoringStrategy $STRATEGY
+  class PersonalityScoring $STRATEGY
+  class KnowledgeScoring $STRATEGY
+}
+PollService --> Poll
+QuizService --> Quiz
+Quiz o--> QuizScoringStrategy
+QuizScoringStrategy <|.. PersonalityScoring
+QuizScoringStrategy <|.. KnowledgeScoring
+IssueService --> PollService
+IssueService --> QuizService
+
+' ───────────── Коментарі ─────────────
+package "Коментарі" {
+  class CommentService
+  abstract class ModerationHandler $CHAIN
+  class StaffHandler $CHAIN
+  class FloodHandler $CHAIN
+  class ForbiddenWordsHandler $CHAIN
+  class LinkHandler $CHAIN
+  class ShoutingHandler $CHAIN
+}
+CommentService --> ModerationHandler
+ModerationHandler o--> ModerationHandler : next
+ModerationHandler <|-- StaffHandler
+ModerationHandler <|-- FloodHandler
+ModerationHandler <|-- ForbiddenWordsHandler
+ModerationHandler <|-- LinkHandler
+ModerationHandler <|-- ShoutingHandler
+
+' ───────────── Звіти ─────────────
+package "Звіти" {
+  abstract class ReportTemplate $TEMPLATE
+  class ContentReport $TEMPLATE
+  class RevenueReport $TEMPLATE
+  class CampaignReport $TEMPLATE
+  class AudienceReport $TEMPLATE
+  interface ReportQueries
+}
+ReportTemplate <|-- ContentReport
+ReportTemplate <|-- RevenueReport
+ReportTemplate <|-- CampaignReport
+ReportTemplate <|-- AudienceReport
+ReportTemplate ..> ReportQueries
+
+' ───────────── API та дані ─────────────
+package "REST API" {
+  interface Controller
+  class ContentController
+  class InteractiveController
+  class ProfileController
+  class AdminController
+  class AuthController
+}
+Controller <|.. ContentController
+Controller <|.. InteractiveController
+Controller <|.. ProfileController
+Controller <|.. AdminController
+Controller <|.. AuthController
+ContentController --> ArticleReader
+ContentController --> RecommendationService
+ContentController --> CommentService
+InteractiveController --> IssueService
+ProfileController --> SubscriptionFacade
+AdminController --> ArticleService
+AdminController --> ReportTemplate
+
+package "Дані" {
+  class Database $SINGLETON
+  interface "CrudRepository<T>" as CrudRepository
+  class "TableRepository<T>" as TableRepository
+  interface ArticleRepository
+  class SqliteArticleRepository
+  class "Інші репозиторії SQLite" as OtherRepositories
+}
+CrudRepository <|.. TableRepository
+ArticleRepository <|.. SqliteArticleRepository
+TableRepository <|-- OtherRepositories
+SqliteArticleRepository --> Database
+TableRepository --> Database
+PublishedArticleReader --> ArticleRepository
+ArticleService --> ArticleRepository
+RecommendationStrategy ..> ArticleRepository
+ReportQueries ..> Database
+
+' Розкладка: пакети стоять рядами, приховані зв'язки на вигляд моделі не впливають
+AuthController -[hidden]down-> ArticleService
+ArchivedState -[hidden]down-> ArticleBody
+DraftState -[hidden]down-> IssueService
+AdService -[hidden]down-> SubscriptionFacade
+RelatedArticlesDecorator -[hidden]down-> SubscriptionFacade
+PopularityStrategy -[hidden]down-> QuizService
+InterestStrategy -[hidden]down-> QuizService
+ForbiddenWordsHandler -[hidden]down-> ReportTemplate
+GalleryBlock -[hidden]down-> ArticleRepository
+Issue -[hidden]down-> EventBus
+SandboxBankApi -[hidden]down-> EventBus
+KnowledgeScoring -[hidden]down-> CrudRepository
+
+legend bottom right
+  |= Колір |= Патерн GoF |
+  |<$SINGLETON>      | Singleton |
+  |<$FACTORY>      | Factory Method |
+  |<$BUILDER>      | Builder |
+  |<$ADAPTER>      | Adapter |
+  |<$COMPOSITE>      | Composite |
+  |<$DECORATOR>      | Decorator |
+  |<$PROXY>      | Proxy |
+  |<$FACADE>      | Facade |
+  |<$OBSERVER>      | Observer |
+  |<$STATE>      | State |
+  |<$STRATEGY>      | Strategy |
+  |<$CHAIN>      | Chain of Responsibility |
+  |<$TEMPLATE>      | Template Method |
+  |<#FFFFFF>      | класи без патерну |
+endlegend
+@enduml

@@ -1,0 +1,41 @@
+@startuml 06-sequence-subscribe
+!include theme.iuml
+skinparam sequence {
+  LifeLineBorderColor #12284C
+  ParticipantBorderColor #12284C
+  ParticipantFontColor #12284C
+  ActorBorderColor #12284C
+  ActorBackgroundColor #FFC531
+}
+actor Читач as reader
+participant "ProfileController" as controller #FFFFFF
+participant "SubscriptionFacade" as facade $FACADE
+participant "SandboxPaymentAdapter" as adapter $ADAPTER
+participant "SandboxBankApi" as bank $ADAPTER
+participant "Subscription" as subscription $STATE
+participant "EventBus" as bus $OBSERVER
+participant "NotificationObserver" as observer $OBSERVER
+
+reader -> controller : POST /api/me/subscription\n{planCode, methodToken}
+controller -> facade : subscribe(userId, planCode, methodToken)
+facade -> facade : activePlan(planCode)
+facade -> adapter : charge({amount: 9900, …})
+adapter -> bank : executeTransaction({total: "99.00", …})
+bank --> adapter : {resultCode, rrn}
+adapter --> facade : {succeeded, reference, message}
+
+alt банк відхилив платіж
+  facade -> facade : recordPayment(declined)
+  facade --> controller : PaymentDeclinedError
+  controller --> reader : 402 «Недостатньо коштів»
+else оплату прийнято
+  facade -> subscription : Subscription.start(…)
+  subscription --> facade : стан ActiveState
+  facade -> facade : recordPayment(succeeded)
+  facade -> bus : publish(subscription.started)
+  bus -> observer : handle(event)
+  observer -> observer : createNotification()\nта доставка каналами
+  facade --> controller : SubscriptionOverview
+  controller --> reader : 201 підписка активна
+end
+@enduml

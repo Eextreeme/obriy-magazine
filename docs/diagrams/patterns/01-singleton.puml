@@ -1,0 +1,21 @@
+@startuml 01-singleton
+!include ../theme.iuml
+class Database $SINGLETON {
+  - {static} instance: Database | null
+  + connection: Connection
+  + isEmpty: boolean
+  - constructor(path: string)
+  + {static} getInstance(path: string): Database
+  + {static} close(): void
+}
+class "compose(config)" as compose <<composition root>>
+class "TableRepository<T>" as TableRepository {
+  # db: Connection
+}
+class SqliteArticleRepository {
+  - db: Connection
+}
+compose ..> Database : getInstance(path)
+compose ..> TableRepository : передає connection
+compose ..> SqliteArticleRepository : передає connection
+@enduml

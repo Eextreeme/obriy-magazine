@@ -1,0 +1,31 @@
+@startuml 07-proxy
+!include ../theme.iuml
+interface ArticleReader $PROXY {
+  + read(slug: string, viewer: Viewer): ArticleView
+}
+class PublishedArticleReader $PROXY {
+  - articles: ArticleRepository
+  + read(slug, viewer): ArticleView
+}
+class PremiumAccessProxy $PROXY {
+  - target: ArticleReader
+  + read(slug, viewer): ArticleView
+}
+class Viewer {
+  + id: number | null
+  + role: Role | 'guest'
+  + hasSubscription: boolean
+  + canReadExclusive: boolean
+  + seesAds: boolean
+}
+class ArticleBody $COMPOSITE {
+  + publicPart(): ArticleBody
+  + exclusiveMedia(): MediaCount
+  + preview(blocks): ArticleBody
+}
+ArticleReader <|.. PublishedArticleReader
+ArticleReader <|.. PremiumAccessProxy
+PremiumAccessProxy o--> ArticleReader : target
+PremiumAccessProxy ..> Viewer : перевіряє доступ
+PremiumAccessProxy ..> ArticleBody : обрізає вміст
+@enduml

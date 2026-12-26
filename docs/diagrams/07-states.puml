@@ -1,0 +1,34 @@
+@startuml 07-states
+!include theme.iuml
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #12284C
+  FontColor #12284C
+}
+left to right direction
+
+state "Стаття (ArticleState)" as A {
+  state "Чернетка" as Draft
+  state "На перевірці" as Review
+  state "Опубліковано" as Published
+  state "Архів" as Archived
+  [*] --> Draft : create
+  Draft --> Review : submit [є текст]
+  Review --> Draft : reject
+  Review --> Published : publish / article.published
+  Published --> Archived : archive
+  Archived --> Draft : restore
+}
+
+state "Підписка (SubscriptionState)" as S {
+  state "Активна" as Active
+  state "Скасована,\nдоступ ще діє" as Cancelled
+  state "Завершена" as Expired
+  [*] --> Active : оплата / subscription.started
+  Active --> Cancelled : cancel
+  Cancelled --> Active : resume
+  Active --> Expired : строк минув / subscription.expired
+  Cancelled --> Expired : строк минув / subscription.expired
+  Expired --> [*]
+}
+@enduml

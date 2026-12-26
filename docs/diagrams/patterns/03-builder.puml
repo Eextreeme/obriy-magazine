@@ -1,0 +1,35 @@
+@startuml 03-builder
+!include ../theme.iuml
+class MonthlyIssueDirector $BUILDER {
+  - createBuilder: () => IssueBuilder
+  + compose(materials: MonthlyMaterials, now: string): Issue
+}
+class IssueBuilder $BUILDER {
+  - sections: IssueSection[]
+  + numbered(number): this
+  + titled(title, period): this
+  + withCover(url): this
+  + withEditorNote(note): this
+  + addSection(title, items): this
+  + addArticle(id): this
+  + addPoll(id): this
+  + addQuiz(id): this
+  + build(now): Issue
+}
+class Issue $BUILDER {
+  - props: IssueProps
+  + id: number
+  + isReleased: boolean
+  + release(now): void
+  + toProps(): IssueProps
+}
+MonthlyIssueDirector ..> IssueBuilder : керує кроками
+IssueBuilder ..> Issue : <<create>>
+class IssueService {
+  + create(draft: IssueDraft): Issue
+  + composeMonthly(): Issue
+  + release(id: number): Issue
+}
+IssueService --> MonthlyIssueDirector : «Журнал місяця»
+IssueService ..> IssueBuilder : збирає вручну
+@enduml

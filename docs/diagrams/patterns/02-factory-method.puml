@@ -1,0 +1,44 @@
+@startuml 02-factory-method
+!include ../theme.iuml
+abstract class NotificationCreator<T> $FACTORY {
+  + {abstract} eventTypes: T[]
+  + notificationFor(event: DomainEvent): Notification | null
+  # {abstract} createNotification(event): Notification | null
+}
+class IssueNotificationCreator $FACTORY {
+  # createNotification(event): Notification
+}
+class ExclusiveNotificationCreator $FACTORY {
+  # createNotification(event): Notification | null
+}
+class OfferNotificationCreator $FACTORY {
+  # createNotification(event): Notification
+}
+class SubscriptionNotificationCreator $FACTORY {
+  # createNotification(event): Notification
+}
+interface Notification $FACTORY {
+  + topic: NotificationTopic
+  + audience: Audience
+  + title: string
+  + body: string
+  + link: string
+}
+class IssueNotification $FACTORY
+class ExclusiveNotification $FACTORY
+class OfferNotification $FACTORY
+class SubscriptionNotification $FACTORY
+
+NotificationCreator <|-- IssueNotificationCreator
+NotificationCreator <|-- ExclusiveNotificationCreator
+NotificationCreator <|-- OfferNotificationCreator
+NotificationCreator <|-- SubscriptionNotificationCreator
+IssueNotificationCreator ..> IssueNotification : <<create>>
+ExclusiveNotificationCreator ..> ExclusiveNotification : <<create>>
+OfferNotificationCreator ..> OfferNotification : <<create>>
+SubscriptionNotificationCreator ..> SubscriptionNotification : <<create>>
+IssueNotification ..|> Notification
+ExclusiveNotification ..|> Notification
+OfferNotification ..|> Notification
+SubscriptionNotification ..|> Notification
+@enduml

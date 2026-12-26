@@ -1,0 +1,58 @@
+@startuml 03-architecture
+!include theme.iuml
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #12284C
+  FontColor #12284C
+}
+skinparam databaseBackgroundColor #BFE3F2
+skinparam databaseBorderColor #12284C
+
+node "Браузер" as browser #ECF2F6 {
+  [Сайт журналу\n(React)] as site
+  [Адмін-панель\n(React)] as admin
+}
+
+node "Сервер Node.js" as server #ECF2F6 {
+  package "presentation: REST API" as presentation #FFFFFF {
+    [Контролери] as controllers
+    [Перевірка даних (zod)] as validation
+    [OpenAPI та Swagger UI] as openapi
+  }
+  package "application: сценарії" as application #FFF4D3 {
+    [Сервіси та фасад підписки] as services
+    [Читання статті\n(Proxy + Decorator)] as reading
+    [Шина подій\nй сповіщення] as events
+    interface "Порти" as ports
+  }
+  package "domain: правила журналу" as domain #FFC531 {
+    [Стаття, випуск, підписка,\nопитування, тест, модерація] as entities
+  }
+  package "infrastructure: реалізація портів" as infrastructure #FFFFFF {
+    [Репозиторії SQLite] as repositories
+    [Платіжний адаптер] as payments
+    [Сесії, файли, SSE] as adapters
+  }
+}
+database "SQLite\nobriy.db" as db
+cloud "Тестовий банк" as bank
+
+site --> controllers : HTTP, JSON
+admin --> controllers : HTTP, JSON
+adapters ..> site : Server-Sent Events
+controllers --> validation
+controllers --> services
+controllers --> reading
+services --> entities
+reading --> entities
+services --> events
+services --> ports
+reading --> ports
+events --> ports
+repositories .up.|> ports
+payments .up.|> ports
+adapters .up.|> ports
+repositories --> db
+payments --> bank
+@enduml

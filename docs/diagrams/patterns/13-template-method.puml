@@ -1,0 +1,32 @@
+@startuml 13-template-method
+!include ../theme.iuml
+abstract class ReportTemplate<Row> $TEMPLATE {
+  + generate(period): Report
+  + toCsv(period): string
+  # {abstract} collect(bounds): Row[]
+  # {abstract} summarize(rows): Summary[]
+  # formatCell(value, kind): string
+}
+class ContentReport $TEMPLATE
+class RevenueReport $TEMPLATE
+class CampaignReport $TEMPLATE
+class AudienceReport $TEMPLATE
+ReportTemplate <|-- ContentReport
+ReportTemplate <|-- RevenueReport
+ReportTemplate <|-- CampaignReport
+ReportTemplate <|-- AudienceReport
+interface ReportGenerator {
+  + code: string
+  + title: string
+  + generate(period): object
+  + toCsv(period): string
+}
+interface ReportQueries {
+  + content(period): ContentRow[]
+  + revenue(period): RevenueRow[]
+  + campaigns(period): CampaignRow[]
+  + audience(period): AudienceRow[]
+}
+ReportGenerator <|.. ReportTemplate
+ReportTemplate ..> ReportQueries
+@enduml

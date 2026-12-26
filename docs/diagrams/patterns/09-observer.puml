@@ -1,0 +1,29 @@
+@startuml 09-observer
+!include ../theme.iuml
+class EventBus $OBSERVER {
+  - observers: Map<EventType, Set<EventObserver>>
+  + subscribe(observer): void
+  + unsubscribe(observer): void
+  + publish(event: DomainEvent): void
+}
+interface EventObserver $OBSERVER {
+  + interestedIn: EventType[]
+  + handle(event): void
+}
+class NotificationObserver $OBSERVER {
+  - creators: NotificationCreator[]
+  - channels: NotificationChannel[]
+}
+class ReadingStatsObserver $OBSERVER
+EventBus "1" o--> "*" EventObserver
+EventObserver <|.. NotificationObserver
+EventObserver <|.. ReadingStatsObserver
+class ArticleService
+class IssueService
+class OfferService
+class SubscriptionFacade $FACADE
+ArticleService --> EventBus : publish()
+IssueService --> EventBus : publish()
+OfferService --> EventBus : publish()
+SubscriptionFacade --> EventBus : publish()
+@enduml

@@ -1,0 +1,114 @@
+@startuml 01-use-case
+!include theme.iuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #12284C
+  FontColor #12284C
+}
+skinparam actor {
+  BackgroundColor #FFC531
+  BorderColor #12284C
+  FontColor #12284C
+}
+
+actor "Гість" as Guest
+actor "Читач" as Reader
+actor "Передплатник" as Subscriber
+actor "Редактор" as Editor
+actor "Адміністратор" as Admin
+actor "Банк\n(тестовий)" as Bank <<система>>
+
+Reader -up-|> Guest
+Subscriber -up-|> Reader
+Admin -up-|> Editor
+
+rectangle "Онлайн-журнал «Обрій»" {
+  package "Контент" {
+    usecase "Переглянути стрічку,\nрубрики та галереї" as UC_Feed
+    usecase "Знайти статтю" as UC_Search
+    usecase "Читати статтю" as UC_Read
+    usecase "Переглянути рекламу\nпартнера" as UC_Ad
+    usecase "Гортати інтерактивний\nвипуск" as UC_Issue
+    usecase "Поширити статтю\nв соцмережі" as UC_Share
+    usecase "Пройти тест" as UC_Quiz
+    usecase "Зареєструватися\nабо увійти" as UC_Auth
+  }
+  package "Участь і кабінет" {
+    usecase "Проголосувати\nв опитуванні" as UC_Vote
+    usecase "Коментувати\nта вподобати" as UC_Comment
+    usecase "Зберегти матеріал" as UC_Save
+    usecase "Скласти власну\nпідбірку" as UC_Collection
+    usecase "Отримати\nрекомендації" as UC_Recommend
+    usecase "Отримати сповіщення" as UC_Notify
+    usecase "Налаштувати профіль,\nінтереси, сповіщення" as UC_Profile
+  }
+  package "Підписка" {
+    usecase "Оформити або\nпродовжити підписку" as UC_Subscribe
+    usecase "Оплатити" as UC_Pay
+    usecase "Читати ексклюзивні\nматеріали без реклами" as UC_Exclusive
+    usecase "Скасувати або\nпоновити підписку" as UC_Cancel
+  }
+  package "Редакція" {
+    usecase "Підготувати статтю" as UC_Write
+    usecase "Перевірити\nй опублікувати статтю" as UC_Publish
+    usecase "Зібрати та випустити\nномер" as UC_Release
+    usecase "Створити опитування\nчи тест" as UC_Interactive
+    usecase "Модерувати\nкоментарі" as UC_Moderate
+  }
+  package "Керування" {
+    usecase "Налаштувати рубрики\nй тарифи" as UC_Settings
+    usecase "Вести партнерів,\nрекламу й акції" as UC_Partners
+    usecase "Керувати ролями\nкористувачів" as UC_Users
+    usecase "Сформувати звіт\n(екран або CSV)" as UC_Reports
+  }
+}
+
+Guest -- UC_Feed
+Guest -- UC_Search
+Guest -- UC_Read
+Guest -- UC_Issue
+Guest -- UC_Quiz
+Guest -- UC_Auth
+
+Reader -- UC_Vote
+Reader -- UC_Comment
+Reader -- UC_Save
+Reader -- UC_Collection
+Reader -- UC_Recommend
+Reader -- UC_Notify
+Reader -- UC_Profile
+Reader -- UC_Subscribe
+
+Subscriber -- UC_Exclusive
+Subscriber -- UC_Cancel
+
+UC_Write -- Editor
+UC_Publish -- Editor
+UC_Release -- Editor
+UC_Interactive -- Editor
+UC_Moderate -- Editor
+
+UC_Settings -- Admin
+UC_Partners -- Admin
+UC_Users -- Admin
+UC_Reports -- Admin
+
+' Редакційні випадки стоять у другому стовпчику
+UC_Feed -[hidden]-> UC_Write
+UC_Issue -[hidden]-> UC_Publish
+UC_Quiz -[hidden]-> UC_Release
+UC_Vote -[hidden]-> UC_Interactive
+UC_Comment -[hidden]-> UC_Moderate
+UC_Recommend -[hidden]-> UC_Settings
+UC_Notify -[hidden]-> UC_Partners
+UC_Profile -[hidden]-> UC_Users
+UC_Subscribe -[hidden]-> UC_Reports
+
+UC_Ad .> UC_Read : <<extend>>
+UC_Share .> UC_Read : <<extend>>
+UC_Exclusive .> UC_Read : <<extend>>
+UC_Subscribe .> UC_Pay : <<include>>
+UC_Pay -- Bank
+@enduml

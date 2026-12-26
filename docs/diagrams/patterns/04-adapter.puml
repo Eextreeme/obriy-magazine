@@ -1,0 +1,17 @@
+@startuml 04-adapter
+!include ../theme.iuml
+class SubscriptionFacade $FACADE
+interface PaymentGateway $ADAPTER {
+  + charge(request: PaymentRequest): Promise<PaymentResult>
+}
+class SandboxPaymentAdapter $ADAPTER {
+  - bank: SandboxBankApi
+  + charge(request): Promise<PaymentResult>
+}
+class SandboxBankApi $ADAPTER {
+  + executeTransaction(transaction: BankTransaction): Promise<BankResponse>
+}
+SubscriptionFacade --> PaymentGateway
+PaymentGateway <|.. SandboxPaymentAdapter
+SandboxPaymentAdapter --> SandboxBankApi : перекладає запит і відповідь
+@enduml

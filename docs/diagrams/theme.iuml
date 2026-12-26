@@ -1,0 +1,32 @@
+' Спільне оформлення та кольори патернів для всіх діаграм
+skinparam defaultFontName "Fira Sans"
+skinparam shadowing false
+skinparam roundCorner 4
+skinparam ArrowColor #12284C
+skinparam ArrowFontColor #12284C
+skinparam ArrowFontSize 12
+skinparam classBorderColor #12284C
+skinparam classFontColor #12284C
+skinparam classBackgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam packageBorderColor #8497AD
+skinparam packageFontColor #12284C
+skinparam noteBackgroundColor #FFF4D3
+skinparam noteBorderColor #C9A227
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor #8497AD
+
+!$SINGLETON = "#F7A8D8"
+!$FACTORY   = "#D9A86C"
+!$BUILDER   = "#FFA94D"
+!$ADAPTER   = "#A5D8FF"
+!$COMPOSITE = "#C3B1E1"
+!$DECORATOR = "#FFE066"
+!$PROXY     = "#FF8787"
+!$FACADE    = "#63E6BE"
+!$OBSERVER  = "#8CE99A"
+!$STATE     = "#CED4DA"
+!$STRATEGY  = "#66D9E8"
+!$CHAIN     = "#E599F7"
+!$TEMPLATE  = "#D8F5A2"
+!$READING   = "#FF8787|FFE066"

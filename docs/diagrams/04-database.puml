@@ -1,0 +1,351 @@
+@startuml 04-database
+' Згенеровано зі schema.sql
+!include theme.iuml
+hide circle
+hide methods
+skinparam linetype ortho
+skinparam nodesep 30
+skinparam ranksep 60
+package "Користувачі та кабінет" #FFF4D3 {
+  entity users {
+    * id: INTEGER <<PK>>
+    --
+    * email: TEXT
+    * password_hash: TEXT
+    * name: TEXT
+    * bio: TEXT
+    * role: TEXT
+    * notify_issues: INTEGER
+    * notify_exclusives: INTEGER
+    * notify_offers: INTEGER
+    * notify_email: INTEGER
+    * created_at: TEXT
+  }
+  entity user_interests {
+    * user_id: INTEGER <<PK, FK>>
+    * category_id: INTEGER <<PK, FK>>
+    --
+  }
+  entity saved_articles {
+    * user_id: INTEGER <<PK, FK>>
+    * article_id: INTEGER <<PK, FK>>
+    --
+    * created_at: TEXT
+  }
+  entity collections {
+    * id: INTEGER <<PK>>
+    --
+    * user_id: INTEGER <<FK>>
+    * title: TEXT
+    * description: TEXT
+    * is_public: INTEGER
+    * share_code: TEXT
+    * created_at: TEXT
+  }
+  entity collection_items {
+    * collection_id: INTEGER <<PK, FK>>
+    * article_id: INTEGER <<PK, FK>>
+    --
+    * added_at: TEXT
+  }
+}
+package "Контент" #E3F2F8 {
+  entity categories {
+    * id: INTEGER <<PK>>
+    --
+    * slug: TEXT
+    * name: TEXT
+    * description: TEXT
+    * sky_color: TEXT
+    * land_color: TEXT
+    * position: INTEGER
+  }
+  entity articles {
+    * id: INTEGER <<PK>>
+    --
+    * slug: TEXT
+    * title: TEXT
+    * lead: TEXT
+    * cover_url: TEXT
+    * category_id: INTEGER <<FK>>
+    * author_id: INTEGER <<FK>>
+    * content: TEXT
+    * status: TEXT
+    * is_premium: INTEGER
+    * reading_minutes: INTEGER
+    published_at: TEXT
+    * created_at: TEXT
+    * updated_at: TEXT
+  }
+  entity article_views {
+    * id: INTEGER <<PK>>
+    --
+    * article_id: INTEGER <<FK>>
+    user_id: INTEGER <<FK>>
+    * viewed_at: TEXT
+  }
+  entity article_likes {
+    * article_id: INTEGER <<PK, FK>>
+    * user_id: INTEGER <<PK, FK>>
+    --
+    * created_at: TEXT
+  }
+  entity article_shares {
+    * id: INTEGER <<PK>>
+    --
+    * article_id: INTEGER <<FK>>
+    * network: TEXT
+    * created_at: TEXT
+  }
+  entity comments {
+    * id: INTEGER <<PK>>
+    --
+    * article_id: INTEGER <<FK>>
+    * user_id: INTEGER <<FK>>
+    parent_id: INTEGER <<FK>>
+    * body: TEXT
+    * status: TEXT
+    * note: TEXT
+    * created_at: TEXT
+  }
+}
+package "Випуски" #FFE8D1 {
+  entity issues {
+    * id: INTEGER <<PK>>
+    --
+    * slug: TEXT
+    * number: INTEGER
+    * title: TEXT
+    * period: TEXT
+    * cover_url: TEXT
+    * editor_note: TEXT
+    * status: TEXT
+    released_at: TEXT
+    * created_at: TEXT
+  }
+  entity issue_sections {
+    * id: INTEGER <<PK>>
+    --
+    * issue_id: INTEGER <<FK>>
+    * title: TEXT
+    * position: INTEGER
+  }
+  entity issue_items {
+    * id: INTEGER <<PK>>
+    --
+    * section_id: INTEGER <<FK>>
+    * kind: TEXT
+    * ref_id: INTEGER
+    * position: INTEGER
+  }
+}
+package "Опитування й тести" #EDE6F7 {
+  entity polls {
+    * id: INTEGER <<PK>>
+    --
+    * question: TEXT
+    * is_multiple: INTEGER
+    closes_at: TEXT
+    * created_at: TEXT
+  }
+  entity poll_options {
+    * id: INTEGER <<PK>>
+    --
+    * poll_id: INTEGER <<FK>>
+    * text: TEXT
+    * position: INTEGER
+  }
+  entity poll_votes {
+    * option_id: INTEGER <<PK, FK>>
+    * user_id: INTEGER <<PK, FK>>
+    --
+    * poll_id: INTEGER <<FK>>
+    * created_at: TEXT
+  }
+  entity quizzes {
+    * id: INTEGER <<PK>>
+    --
+    * slug: TEXT
+    * title: TEXT
+    * description: TEXT
+    * cover_url: TEXT
+    * kind: TEXT
+    * created_at: TEXT
+  }
+  entity quiz_outcomes {
+    * id: INTEGER <<PK>>
+    --
+    * quiz_id: INTEGER <<FK>>
+    * code: TEXT
+    * min_score: INTEGER
+    * title: TEXT
+    * description: TEXT
+    category_id: INTEGER <<FK>>
+  }
+  entity quiz_questions {
+    * id: INTEGER <<PK>>
+    --
+    * quiz_id: INTEGER <<FK>>
+    * text: TEXT
+    * position: INTEGER
+  }
+  entity quiz_answers {
+    * id: INTEGER <<PK>>
+    --
+    * question_id: INTEGER <<FK>>
+    * text: TEXT
+    * outcome_code: TEXT
+    * points: INTEGER
+    * position: INTEGER
+  }
+  entity quiz_results {
+    * id: INTEGER <<PK>>
+    --
+    * quiz_id: INTEGER <<FK>>
+    * outcome_id: INTEGER <<FK>>
+    * user_id: INTEGER <<FK>>
+    * score: INTEGER
+    * created_at: TEXT
+  }
+}
+package "Підписки" #E1F7EA {
+  entity plans {
+    * id: INTEGER <<PK>>
+    --
+    * code: TEXT
+    * name: TEXT
+    * description: TEXT
+    * price: INTEGER
+    * period_days: INTEGER
+    * is_active: INTEGER
+  }
+  entity subscriptions {
+    * id: INTEGER <<PK>>
+    --
+    * user_id: INTEGER <<FK>>
+    * plan_id: INTEGER <<FK>>
+    * status: TEXT
+    * started_at: TEXT
+    * expires_at: TEXT
+    * is_reminded: INTEGER
+  }
+  entity payments {
+    * id: INTEGER <<PK>>
+    --
+    * user_id: INTEGER <<FK>>
+    subscription_id: INTEGER <<FK>>
+    * plan_id: INTEGER <<FK>>
+    * amount: INTEGER
+    * status: TEXT
+    * reference: TEXT
+    * created_at: TEXT
+  }
+}
+package "Партнери" #FCE4EC {
+  entity partners {
+    * id: INTEGER <<PK>>
+    --
+    * name: TEXT
+    * description: TEXT
+    * website: TEXT
+  }
+  entity campaigns {
+    * id: INTEGER <<PK>>
+    --
+    * partner_id: INTEGER <<FK>>
+    category_id: INTEGER <<FK>>
+    * title: TEXT
+    * text: TEXT
+    * image_url: TEXT
+    * link_url: TEXT
+    * is_active: INTEGER
+    * starts_at: TEXT
+    * ends_at: TEXT
+  }
+  entity ad_events {
+    * id: INTEGER <<PK>>
+    --
+    * campaign_id: INTEGER <<FK>>
+    * kind: TEXT
+    * created_at: TEXT
+  }
+  entity offers {
+    * id: INTEGER <<PK>>
+    --
+    * partner_id: INTEGER <<FK>>
+    * title: TEXT
+    * description: TEXT
+    * promo_code: TEXT
+    * valid_until: TEXT
+    published_at: TEXT
+  }
+}
+package "Сповіщення" #F1F3F5 {
+  entity notifications {
+    * id: INTEGER <<PK>>
+    --
+    * user_id: INTEGER <<FK>>
+    * topic: TEXT
+    * title: TEXT
+    * body: TEXT
+    * link: TEXT
+    * is_read: INTEGER
+    * created_at: TEXT
+  }
+  entity email_outbox {
+    * id: INTEGER <<PK>>
+    --
+    * recipient: TEXT
+    * subject: TEXT
+    * body: TEXT
+    * created_at: TEXT
+  }
+}
+users ||--o{ user_interests
+categories ||--o{ user_interests
+categories ||--o{ articles
+users ||--o{ articles
+articles ||--o{ article_views
+users |o--o{ article_views
+articles ||--o{ article_likes
+users ||--o{ article_likes
+articles ||--o{ article_shares
+articles ||--o{ comments
+users ||--o{ comments
+comments |o--o{ comments
+issues ||--o{ issue_sections
+issue_sections ||--o{ issue_items
+polls ||--o{ poll_options
+polls ||--o{ poll_votes
+poll_options ||--o{ poll_votes
+users ||--o{ poll_votes
+quizzes ||--o{ quiz_outcomes
+categories |o--o{ quiz_outcomes
+quizzes ||--o{ quiz_questions
+quiz_questions ||--o{ quiz_answers
+quizzes ||--o{ quiz_results
+quiz_outcomes ||--o{ quiz_results
+users ||--o{ quiz_results
+users ||--o{ saved_articles
+articles ||--o{ saved_articles
+users ||--o{ collections
+collections ||--o{ collection_items
+articles ||--o{ collection_items
+users ||--o{ subscriptions
+plans ||--o{ subscriptions
+users ||--o{ payments
+subscriptions |o--o{ payments
+plans ||--o{ payments
+partners ||--o{ campaigns
+categories |o--o{ campaigns
+campaigns ||--o{ ad_events
+partners ||--o{ offers
+users ||--o{ notifications
+' Розкладка
+article_views -[hidden]down-> quizzes
+article_shares -[hidden]down-> polls
+collection_items -[hidden]down-> issues
+quiz_answers -[hidden]down-> partners
+issue_items -[hidden]down-> notifications
+poll_votes -[hidden]down-> plans
+@enduml

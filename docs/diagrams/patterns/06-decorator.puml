@@ -1,0 +1,33 @@
+@startuml 06-decorator
+!include ../theme.iuml
+interface ArticleReader $DECORATOR {
+  + read(slug: string, viewer: Viewer): ArticleView
+}
+class PublishedArticleReader $DECORATOR {
+  - articles: ArticleRepository
+  + read(slug, viewer): ArticleView
+}
+abstract class ArticleReaderDecorator $DECORATOR {
+  # inner: ArticleReader
+  + read(slug, viewer): ArticleView
+}
+class AdsDecorator $DECORATOR {
+  - ads: AdService
+}
+class RelatedArticlesDecorator $DECORATOR {
+  - articles: ArticleRepository
+}
+class EngagementDecorator $DECORATOR {
+  - activity: ReaderActivityRepository
+}
+class ReadTrackingDecorator $DECORATOR {
+  - events: EventBus
+}
+ArticleReader <|.. PublishedArticleReader
+ArticleReader <|.. ArticleReaderDecorator
+ArticleReaderDecorator o--> ArticleReader : inner
+ArticleReaderDecorator <|-- AdsDecorator
+ArticleReaderDecorator <|-- RelatedArticlesDecorator
+ArticleReaderDecorator <|-- EngagementDecorator
+ArticleReaderDecorator <|-- ReadTrackingDecorator
+@enduml

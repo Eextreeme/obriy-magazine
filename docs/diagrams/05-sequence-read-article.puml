@@ -1,0 +1,36 @@
+@startuml 05-sequence-read-article
+!include theme.iuml
+skinparam sequence {
+  LifeLineBorderColor #12284C
+  ParticipantBorderColor #12284C
+  ParticipantFontColor #12284C
+  ActorBorderColor #12284C
+  ActorBackgroundColor #FFC531
+}
+actor Гість as guest
+participant "ContentController" as controller #FFFFFF
+participant "ReadTracking\nDecorator" as tracking $DECORATOR
+participant "Engagement\nDecorator" as engagement $DECORATOR
+participant "RelatedArticles\nDecorator" as related $DECORATOR
+participant "AdsDecorator" as ads $DECORATOR
+participant "PremiumAccess\nProxy" as proxy $PROXY
+participant "PublishedArticle\nReader" as reader $PROXY
+participant "EventBus" as bus $OBSERVER
+
+guest -> controller : GET /api/articles/{slug}
+controller -> tracking : read(slug, viewer)
+tracking -> engagement : read()
+engagement -> related : read()
+related -> ads : read()
+ads -> proxy : read()
+proxy -> reader : read()
+reader --> proxy : повна стаття
+proxy -> proxy : підписки немає:\nлишити preview()
+proxy --> ads : уривок, access = preview
+ads --> related : + реклама партнера
+related --> engagement : + «Читайте також»
+engagement --> tracking : + вподобання, поширення
+tracking -> bus : publish(article.read)
+tracking --> controller : ArticleView
+controller --> guest : 200 JSON
+@enduml

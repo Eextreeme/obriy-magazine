@@ -1,0 +1,38 @@
+@startuml 05-composite
+!include ../theme.iuml
+abstract class ContentNode $COMPOSITE {
+  + {abstract} words(): number
+  + {abstract} media(): MediaCount
+  + {abstract} toJSON(): BlockData
+  + isExclusive(): boolean
+}
+abstract class ContentGroup $COMPOSITE {
+  # children: ContentNode[]
+  + words(): number
+  + media(): MediaCount
+}
+class TextBlock $COMPOSITE
+class QuoteBlock $COMPOSITE
+class ImageBlock $COMPOSITE
+class VideoBlock $COMPOSITE
+class GalleryBlock $COMPOSITE
+class ExclusiveSection $COMPOSITE {
+  + isExclusive(): boolean
+}
+class ArticleBody $COMPOSITE {
+  + {static} from(blocks): ArticleBody
+  + readingMinutes(): number
+  + publicPart(): ArticleBody
+  + exclusiveMedia(): MediaCount
+  + preview(blocks): ArticleBody
+}
+ContentNode <|-- TextBlock
+ContentNode <|-- QuoteBlock
+ContentNode <|-- ImageBlock
+ContentNode <|-- VideoBlock
+ContentNode <|-- ContentGroup
+ContentGroup "1" *--> "*" ContentNode : children
+ContentGroup <|-- GalleryBlock
+ContentGroup <|-- ExclusiveSection
+ArticleBody "1" *--> "*" ContentNode
+@enduml

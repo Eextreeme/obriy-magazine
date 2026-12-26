@@ -1,0 +1,33 @@
+@startuml 11-strategy
+!include ../theme.iuml
+class RecommendationService $STRATEGY {
+  - strategies: RecommendationStrategy[]
+  + recommend(userId, limit): Recommendation[]
+}
+interface RecommendationStrategy $STRATEGY {
+  + reason: string
+  + pick(userId, excludeIds, limit): ArticleCard[]
+}
+class InterestStrategy $STRATEGY
+class HistoryStrategy $STRATEGY
+class QuizResultStrategy $STRATEGY
+class PopularityStrategy $STRATEGY
+RecommendationService "1" o--> "*" RecommendationStrategy
+RecommendationStrategy <|.. InterestStrategy
+RecommendationStrategy <|.. HistoryStrategy
+RecommendationStrategy <|.. QuizResultStrategy
+RecommendationStrategy <|.. PopularityStrategy
+
+class Quiz $STRATEGY {
+  - scoring: QuizScoringStrategy
+  + evaluate(answerIds): QuizScore
+}
+interface QuizScoringStrategy $STRATEGY {
+  + score(quiz, answers): QuizScore
+}
+class PersonalityScoring $STRATEGY
+class KnowledgeScoring $STRATEGY
+Quiz o--> QuizScoringStrategy
+QuizScoringStrategy <|.. PersonalityScoring
+QuizScoringStrategy <|.. KnowledgeScoring
+@enduml
